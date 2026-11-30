@@ -16,6 +16,8 @@ import (
 	_ "github.com/maxb1906/aplomb/internal/checks/all" // enregistre les contrôles
 	"github.com/maxb1906/aplomb/internal/config"
 	"github.com/maxb1906/aplomb/internal/i18n"
+	"github.com/maxb1906/aplomb/internal/suitemode"
+	"github.com/maxb1906/socle/suite"
 )
 
 // version est injectée à la compilation : -ldflags "-X main.version=v0.1.0".
@@ -106,6 +108,15 @@ func usage(e *env, w io.Writer) {
 }
 
 func main() {
+	// Mode suite (console Géomètre) : jamais d'interface ni de pause.
+	if suite.IsSuiteCommand(os.Args[1:]) {
+		b, err := i18n.Default()
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(suite.ExitError)
+		}
+		os.Exit(suite.Main(os.Args[2:], suitemode.Tool{Version: version, Bundle: b}, os.Stdout, os.Stderr))
+	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	code := func() (code int) {
 		// Lancé par double-clic, la console se ferme à la sortie : on garde

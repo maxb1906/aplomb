@@ -119,6 +119,10 @@ La CI exécute aussi l'exe sur Windows Server (dont l'ouverture de la fenêtre),
 - Traductions : `assets/i18n/fr.json` et `en.json` (mêmes clés, vérifié par les tests), y compris celles de l'interface graphique (`t('gui.…')` dans `frontend/src`).
 - Cadrage et décisions : [docs/STRUCTURE.md](docs/STRUCTURE.md).
 
+## Mode suite (console Géomètre)
+
+`aplomb suite info --json` et `aplomb suite run --profile <id> --out <dossier> --data <dossier>` implémentent le [contrat suite v1](https://github.com/maxb1906/socle/blob/main/CONTRACT.md) : aucune fenêtre, événements NDJSON sur la sortie standard, rapports natifs et `result.json` dans `--out`, codes de sortie 0 à 4. C'est ainsi que la console [Géomètre](https://github.com/maxb1906/geometre) pilote l'outil, en local ou à distance. La conformité est vérifiée en CI par le kit du socle.
+
 ## Licence
 
 [GPL-3.0](LICENSE).

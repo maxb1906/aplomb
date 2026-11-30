@@ -100,6 +100,10 @@ make mock && (cd frontend && npm run dev)   # interface in a browser, with demo 
 
 CI also runs the exe on Windows Server (including opening the window), checks the syntax of the remediation scripts with PowerShell 5.1 and 7, and replays the [lab](lab/README.md): a machine made deliberately vulnerable must have every weakness detected. Releases are published by GoReleaser on each `vX.Y.Z` tag.
 
+## Suite mode (Géomètre console)
+
+`aplomb suite info --json` and `aplomb suite run --profile <id> --out <folder> --data <folder>` implement the [suite contract v1](https://github.com/maxb1906/socle/blob/main/CONTRACT.md): no window, NDJSON events on stdout, native reports and `result.json` in `--out`, exit codes 0 to 4. This is how the [Géomètre](https://github.com/maxb1906/geometre) console drives the tool, locally or remotely. Conformance is checked in CI with the socle kit.
+
 ## License
 
 [GPL-3.0](LICENSE).
