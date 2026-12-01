@@ -4,7 +4,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/maxb1906/socle/suite/conformance"
+	"github.com/maxb1906/socle/v2/suite/conformance"
 )
 
 // TestSuiteConformance vérifie « aplomb suite » avec le kit de la suite, sur

@@ -78,9 +78,16 @@ type Rule struct {
 	tmpl *template.Template
 }
 
-// Text renvoie les textes dans lang, avec repli sur le français champ par champ.
+// Text renvoie les textes dans lang, avec repli champ par champ sur le
+// français (sur l'anglais d'abord pour le néerlandais, dont les textes de
+// règles ne sont pas encore traduits).
 func (r *Rule) Text(lang string) Text {
 	t, fr := r.Texts[lang], r.Texts["fr"]
+	if lang == "nl" {
+		if en, ok := r.Texts["en"]; ok {
+			fr = en
+		}
+	}
 	if t.Title == "" {
 		t.Title = fr.Title
 	}

@@ -17,7 +17,7 @@ import (
 	"github.com/maxb1906/aplomb/internal/config"
 	"github.com/maxb1906/aplomb/internal/i18n"
 	"github.com/maxb1906/aplomb/internal/suitemode"
-	"github.com/maxb1906/socle/suite"
+	"github.com/maxb1906/socle/v2/suite"
 )
 
 // version est injectée à la compilation : -ldflags "-X main.version=v0.1.0".

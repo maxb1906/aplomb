@@ -1,5 +1,5 @@
 // Package suitemode implémente « aplomb suite » : le contrat de la suite
-// Géomètre (github.com/maxb1906/socle/suite). Aucune fenêtre, aucune
+// Géomètre (contrat v2, github.com/maxb1906/socle/v2/suite). Aucune fenêtre, aucune
 // question : l'audit en lecture seule, les rapports natifs (HTML, Markdown,
 // JSON — jamais le script de remédiation) dans --out et result.json.
 package suitemode
@@ -12,7 +12,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/maxb1906/socle/suite"
+	"github.com/maxb1906/socle/v2/suite"
 
 	"github.com/maxb1906/aplomb/internal/app"
 	"github.com/maxb1906/aplomb/internal/collect"
@@ -34,14 +34,14 @@ func (t Tool) Manifest() suite.Manifest {
 		Tool: "aplomb", Version: t.Version, Domain: "securite-windows", Scope: suite.ScopeMachine,
 		Profiles: []suite.Profile{{
 			ID:        "rapide",
-			Label:     suite.T("Audit de sécurité complet", "Full security audit"),
+			Label:     suite.T3("Audit de sécurité complet", "Volledige beveiligingsaudit", "Full security audit"),
 			Admin:     suite.AdminRecommended,
 			Remote:    true,
 			DurationS: 60,
 			// profile : poste | serveur | dc (vide : détection) ; snapshot :
 			// évaluer une collecte enregistrée (tests, analyse hors ligne).
 			Params:    map[string]any{"profile": "", "snapshot": ""},
-			Footprint: suite.T("Lecture seule (registre, WMI, API Windows) ; aucun trafic réseau.", "Read-only (registry, WMI, Windows APIs); no network traffic."),
+			Footprint: suite.T3("Lecture seule (registre, WMI, API Windows) ; aucun trafic réseau.", "Alleen lezen (register, WMI, Windows-API's); geen netwerkverkeer.", "Read-only (registry, WMI, Windows APIs); no network traffic."),
 		}},
 		Outputs: []string{"html", "md", "json"},
 	}
@@ -49,38 +49,38 @@ func (t Tool) Manifest() suite.Manifest {
 
 // Run implémente suite.Tool.
 func (t Tool) Run(ctx context.Context, req *suite.Request, em *suite.Emitter) (*suite.Result, error) {
-	fr, en := t.Bundle.Translator("fr"), t.Bundle.Translator("en")
+	fr, nl, en := t.Bundle.Translator("fr"), t.Bundle.Translator("nl"), t.Bundle.Translator("en")
 	cfg, err := app.LoadConfig(req.Data)
 	if err != nil {
 		em.Warn("config.yaml: " + err.Error())
 	}
 	var snap *model.Snapshot
 	if p := req.Param("snapshot", ""); p != "" {
-		em.Phase("load", suite.T("Lecture de la collecte enregistrée", "Loading the recorded collection"))
+		em.Phase("load", suite.T3("Lecture de la collecte enregistrée", "Opgeslagen verzameling inlezen", "Loading the recorded collection"))
 		if snap, err = model.Load(p); err != nil {
 			return nil, err
 		}
 	} else {
-		em.Phase("collect", suite.T("Collecte", "Collection"))
+		em.Phase("collect", suite.T3("Collecte", "Verzameling", "Collection"))
 		n := 0
 		snap, err = collect.Collect(t.Version, func(section string) {
 			n++
-			em.Phase("collect."+section, suite.T(fr.T("section."+section), en.T("section."+section)))
+			em.Phase("collect."+section, suite.T3(fr.T("section."+section), nl.T("section."+section), en.T("section."+section)))
 			em.Progress(n * 9) // 9 sections
 		})
 		if errors.Is(err, collect.ErrNotWindows) {
 			return &suite.Result{Status: suite.StatusError,
-				Summary: suite.T("L'audit de sécurité n'est possible que sous Windows.", "The security audit only runs on Windows."),
-				Gaps:    []suite.Gap{{Reason: suite.GapNotWindows, Impact: suite.T("Aucun contrôle effectué.", "No check performed.")}}}, nil
+				Summary: suite.T3("L'audit de sécurité n'est possible que sous Windows.", "De beveiligingsaudit werkt alleen onder Windows.", "The security audit only runs on Windows."),
+				Gaps:    []suite.Gap{{Reason: suite.GapNotWindows, Impact: suite.T3("Aucun contrôle effectué.", "Geen controle uitgevoerd.", "No check performed.")}}}, nil
 		}
 		if err != nil {
 			return nil, err
 		}
 	}
 	if err := ctx.Err(); err != nil {
-		return &suite.Result{Summary: suite.T("Audit interrompu pendant la collecte.", "Audit interrupted during collection.")}, nil
+		return &suite.Result{Summary: suite.T3("Audit interrompu pendant la collecte.", "Audit onderbroken tijdens de verzameling.", "Audit interrupted during collection.")}, nil
 	}
-	em.Phase("evaluate", suite.T("Évaluation et rapports", "Evaluation and reports"))
+	em.Phase("evaluate", suite.T3("Évaluation et rapports", "Evaluatie en rapporten", "Evaluation and reports"))
 	out, err := app.Produce(snap, cfg, t.Bundle, app.Request{
 		Version: t.Version, Profile: req.Param("profile", ""), ReportLang: req.ReportLang, UILang: req.Lang,
 		Formats: []string{"html", "md", "json"}, OutBase: req.Out, DataDir: req.Data,
@@ -113,10 +113,14 @@ func (t Tool) result(out *app.Output, outDir string, em *suite.Emitter) (*suite.
 		return nil, err
 	}
 	vfr := report.BuildView(out.Report, report.Options{Translator: t.Bundle.Translator("fr"), Catalog: cat})
+	vnl := report.BuildView(out.Report, report.Options{Translator: t.Bundle.Translator("nl"), Catalog: cat})
 	ven := report.BuildView(out.Report, report.Options{Translator: t.Bundle.Translator("en"), Catalog: cat})
-	enByID := map[string]report.Item{}
+	enByID, nlByID := map[string]report.Item{}, map[string]report.Item{}
 	for _, it := range ven.Issues {
 		enByID[it.ID] = it
+	}
+	for _, it := range vnl.Issues {
+		nlByID[it.ID] = it
 	}
 	ref := ""
 	if p := out.HTMLPath(); p != "" {
@@ -126,10 +130,10 @@ func (t Tool) result(out *app.Output, outDir string, em *suite.Emitter) (*suite.
 	}
 	res := &suite.Result{}
 	for _, it := range vfr.Issues {
-		e := enByID[it.ID]
+		e, n := enByID[it.ID], nlByID[it.ID]
 		f := suite.Finding{
 			ID: "APL-" + it.ID, Severity: severity(it.Level), TitleKey: "rule." + it.ID,
-			Title: suite.T(it.Title, e.Title), Hint: suite.T(it.Summary, e.Summary), Ref: ref,
+			Title: suite.T3(it.Title, n.Title, e.Title), Hint: suite.T3(it.Summary, n.Summary, e.Summary), Ref: ref,
 		}
 		if len(it.Findings) > 0 {
 			f.Params = map[string]string{"objects": fmt.Sprint(len(it.Findings))}
@@ -147,13 +151,13 @@ func (t Tool) result(out *app.Output, outDir string, em *suite.Emitter) (*suite.
 		sc := s.Score
 		res.Score = &sc
 	}
-	res.Summary = suite.T(strings.Join(vfr.Summary, " "), strings.Join(ven.Summary, " "))
+	res.Summary = suite.T3(strings.Join(vfr.Summary, " "), strings.Join(vnl.Summary, " "), strings.Join(ven.Summary, " "))
 	if n := s.Counts.NotChecked; n > 0 {
-		reason, fr, en := suite.GapUnavailable, "%d contrôle(s) n'ont pas pu être vérifiés.", "%d check(s) could not be verified."
+		reason, fr, nl, en := suite.GapUnavailable, "%d contrôle(s) n'ont pas pu être vérifiés.", "%d controle(s) konden niet worden uitgevoerd.", "%d check(s) could not be verified."
 		if !out.Report.Meta.Elevated {
-			reason, fr, en = suite.GapNotAdmin, "%d contrôle(s) non vérifiés sans droits administrateur.", "%d check(s) not verified without administrator rights."
+			reason, fr, nl, en = suite.GapNotAdmin, "%d contrôle(s) non vérifiés sans droits administrateur.", "%d controle(s) niet uitgevoerd zonder beheerdersrechten.", "%d check(s) not verified without administrator rights."
 		}
-		res.Gaps = append(res.Gaps, suite.Gap{Reason: reason, Impact: suite.T(fmt.Sprintf(fr, n), fmt.Sprintf(en, n))})
+		res.Gaps = append(res.Gaps, suite.Gap{Reason: reason, Impact: suite.T3(fmt.Sprintf(fr, n), fmt.Sprintf(nl, n), fmt.Sprintf(en, n))})
 	}
 	return res, nil
 }
