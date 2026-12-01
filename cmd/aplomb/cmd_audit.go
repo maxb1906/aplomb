@@ -45,7 +45,7 @@ func cmdAudit(e *env, args []string) int {
 	})
 	if errors.Is(err, collect.ErrNotWindows) {
 		fmt.Fprintln(e.stderr, e.T("audit.not_windows"))
-		return 2
+		return 3
 	}
 	if err != nil {
 		return e.fail(err)
@@ -62,7 +62,7 @@ func cmdEvaluate(e *env, args []string) int {
 	}
 	if *input == "" {
 		fmt.Fprintln(e.stderr, e.T("evaluate.need_input"))
-		return 2
+		return 7
 	}
 	snap, err := model.Load(*input)
 	if err != nil {
@@ -80,7 +80,7 @@ func cmdCollect(e *env, args []string) int {
 	snap, err := collect.Collect(version, nil)
 	if errors.Is(err, collect.ErrNotWindows) {
 		fmt.Fprintln(e.stderr, e.T("audit.not_windows"))
-		return 2
+		return 3
 	}
 	if err != nil {
 		return e.fail(err)
@@ -115,7 +115,7 @@ func (e *env) produce(snap *model.Snapshot, f *reportFlags) int {
 	var ie *app.InputError
 	if errors.As(err, &ie) {
 		fmt.Fprintln(e.stderr, ie.Message(e.tr))
-		return 2
+		return 7
 	}
 	if err != nil {
 		return e.fail(err)

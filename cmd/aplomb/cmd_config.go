@@ -53,7 +53,7 @@ func cmdConfig(e *env, args []string) int {
 		var ie *app.InputError
 		if errors.As(err, &ie) {
 			fmt.Fprintln(e.stderr, ie.Message(e.tr))
-			return 2
+			return 7
 		}
 		if err != nil {
 			return e.fail(err)

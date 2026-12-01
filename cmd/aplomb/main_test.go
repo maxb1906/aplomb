@@ -32,22 +32,22 @@ func TestRun(t *testing.T) {
 		{[]string{"--lang", "fr", "hello"}, 0, "Bonjour depuis Aplomb"},
 		{[]string{"--lang", "en", "hello"}, 0, "Hello from Aplomb"},
 		{[]string{"version"}, 0, "dev"},
-		{[]string{"--lang", "en", "nope"}, 2, "Unknown command: nope"},
-		{[]string{"--lang", "xx", "hello"}, 2, "xx"},
+		{[]string{"--lang", "en", "nope"}, 7, "Unknown command: nope"},
+		{[]string{"--lang", "xx", "hello"}, 7, "xx"},
 		{[]string{"--lang", "en", "-h"}, 0, "Usage: aplomb"},
 		{[]string{"--lang", "fr", "help"}, 0, "Commandes"},
-		{[]string{"--bogus"}, 2, "bogus"},
+		{[]string{"--bogus"}, 7, "bogus"},
 		{[]string{"--lang", "fr", "rules"}, 0, "SYS-012"},
-		{[]string{"--lang", "en", "--data", data, "evaluate"}, 2, "--input"},
-		{[]string{"--lang", "en", "--data", data, "evaluate", "--input", fixturePath("healthy-workstation"), "--profile", "nope"}, 2, "Unknown profile"},
-		{[]string{"--lang", "en", "--data", data, "evaluate", "--input", fixturePath("healthy-workstation"), "--format", "pdf"}, 2, "Unknown format"},
+		{[]string{"--lang", "en", "--data", data, "evaluate"}, 7, "--input"},
+		{[]string{"--lang", "en", "--data", data, "evaluate", "--input", fixturePath("healthy-workstation"), "--profile", "nope"}, 7, "Unknown profile"},
+		{[]string{"--lang", "en", "--data", data, "evaluate", "--input", fixturePath("healthy-workstation"), "--format", "pdf"}, 7, "Unknown format"},
 	}
 	if runtime.GOOS != "windows" {
 		cases = append(cases, struct {
 			args     []string
 			code     int
 			contains string
-		}{[]string{"--lang", "en", "--data", data}, 2, "only possible on Windows"})
+		}{[]string{"--lang", "en", "--data", data}, 3, "only possible on Windows"})
 	}
 	for _, c := range cases {
 		code, all := runCLI(t, c.args...)

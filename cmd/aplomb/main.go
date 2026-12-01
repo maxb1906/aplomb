@@ -62,7 +62,7 @@ func (e *env) parse(fs *flag.FlagSet, args []string) (int, bool) {
 	}
 	fmt.Fprintln(e.stderr, e.T("cli.error", "error", err.Error()))
 	e.commandHelp(fs, e.stderr)
-	return 2, false
+	return 7, false
 }
 
 func (e *env) commandHelp(fs *flag.FlagSet, w io.Writer) {
@@ -181,7 +181,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	case *lang != "":
 		if !bundle.Has(*lang) {
 			fmt.Fprintln(stderr, e.T("cli.unknown_lang", "lang", *lang, "available", strings.Join(bundle.Languages(), ", ")))
-			return 2
+			return 7
 		}
 		e.tr = bundle.Translator(*lang)
 	case os.Getenv("APLOMB_LANG") == "" && bundle.Has(e.cfg.Lang):
@@ -195,13 +195,13 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	if parseErr != nil {
 		fmt.Fprintln(stderr, e.T("cli.error", "error", parseErr.Error()))
 		usage(e, stderr)
-		return 2
+		return 7
 	}
 	c, ok := commands[name]
 	if !ok {
 		fmt.Fprintln(stderr, e.T("cli.unknown_command", "command", name))
 		usage(e, stderr)
-		return 2
+		return 7
 	}
 	return c.run(e, rest)
 }
