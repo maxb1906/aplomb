@@ -150,7 +150,7 @@ type Disabled struct {
 
 func toConfig(c *config.Config) Config {
 	profile, _ := app.ParseProfile(c.Profile)
-	out := Config{Technician: c.Technician, Company: c.Company, Logo: c.Logo, Lang: c.Lang, ReportLang: c.ReportLang, Profile: profile, Formats: c.Formats}
+	out := Config{Technician: c.Technician, Company: c.Issuer.Company, Logo: c.Issuer.Logo, Lang: c.Lang, ReportLang: c.ReportLang, Profile: profile, Formats: c.Formats}
 	if len(out.Formats) == 0 {
 		out.Formats = append([]string(nil), report.Formats...)
 	}
@@ -177,7 +177,7 @@ func (a *App) GetConfig() Config {
 // SaveConfig enregistre la configuration ; l'erreur renvoyée est traduite.
 func (a *App) SaveConfig(c Config) error {
 	cfg, _ := app.LoadConfig(a.DataDir)
-	cfg.Technician, cfg.Company, cfg.Logo = strings.TrimSpace(c.Technician), strings.TrimSpace(c.Company), strings.TrimSpace(c.Logo)
+	cfg.Technician, cfg.Issuer.Company, cfg.Issuer.Logo = strings.TrimSpace(c.Technician), strings.TrimSpace(c.Company), strings.TrimSpace(c.Logo)
 	cfg.Lang, cfg.ReportLang, cfg.Profile, cfg.Formats = c.Lang, c.ReportLang, c.Profile, c.Formats
 	cfg.DisabledRules = nil
 	for _, d := range c.Disabled {

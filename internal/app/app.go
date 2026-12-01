@@ -83,6 +83,10 @@ func SaveConfig(dataDir string, c *config.Config, bundle *i18n.Bundle, header st
 			return "", &InputError{Key: "audit.bad_format", Pairs: []string{"format", f}}
 		}
 	}
+	if c.Issuer.Color != "" && !config.ValidColor(c.Issuer.Color) {
+		return "", &InputError{Key: "config.bad_color", Pairs: []string{"color", c.Issuer.Color}}
+	}
+	c.Normalize()
 	data, err := yaml.Marshal(c)
 	if err != nil {
 		return "", err
@@ -165,7 +169,7 @@ func Produce(snap *model.Snapshot, cfg *config.Config, bundle *i18n.Bundle, req 
 	if effProfile == "" {
 		effProfile = snap.Host.Role
 	}
-	rep := report.Build(snap, results, cat, report.Meta{Version: req.Version, Lang: lang, Profile: effProfile, Technician: cfg.Technician, Company: cfg.Company})
+	rep := report.Build(snap, results, cat, report.Meta{Version: req.Version, Lang: lang, Profile: effProfile, Technician: cfg.Technician, Company: cfg.Issuer.Company, Issuer: issuerMeta(cfg.Issuer)})
 
 	formats := report.Formats
 	if len(req.Formats) > 0 {
@@ -198,4 +202,13 @@ func firstNonEmpty(ss ...string) string {
 		}
 	}
 	return ""
+}
+
+// issuerMeta reprend l'émetteur de config.yaml pour le rapport (nil s'il est vide).
+func issuerMeta(is config.Issuer) *report.Issuer {
+	m := report.Issuer{Name: is.Name, Company: is.Company, Contact: is.Contact, Legal: is.Legal, Color: is.Color}
+	if m == (report.Issuer{}) {
+		return nil
+	}
+	return &m
 }
