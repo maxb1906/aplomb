@@ -5,6 +5,8 @@
 [![CI](https://github.com/maxb1906/aplomb/actions/workflows/ci.yml/badge.svg)](https://github.com/maxb1906/aplomb/actions/workflows/ci.yml)
 [![Licence : GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-blue.svg)](LICENSE)
 
+> **Suite [Géomètre](https://github.com/maxb1906/geometre)** — suite d'audit — réseau, sécurité Windows, Active Directory, applicatif, stockage. Piloté par la console `geometre.exe` (profils « Bilan poste », « Bilan domaine ») ; reste utilisable seul. Contrat commun des suites : [socle v2](https://github.com/maxb1906/socle/blob/main/CONTRACT.md).
+
 Outil **portable** d'audit de la configuration de sécurité d'un poste ou serveur **Windows**. Un seul exécutable, sans installation ni PowerShell en coulisse : lancez-le sur la machine, il vérifie en quelques secondes ses failles de configuration locales et produit un **rapport** avec un score de conformité et, pour chaque problème, une explication simple et la commande PowerShell de correction.
 
 Pensé pour les techniciens, indépendants et MSP qui interviennent dans des PME. Complémentaire d'[Arpent](https://github.com/maxb1906/arpent) : Arpent audite le réseau, Aplomb audite l'intérieur de chaque machine.

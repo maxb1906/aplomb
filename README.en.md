@@ -5,6 +5,8 @@
 [![CI](https://github.com/maxb1906/aplomb/actions/workflows/ci.yml/badge.svg)](https://github.com/maxb1906/aplomb/actions/workflows/ci.yml)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
 
+> **[Géomètre](https://github.com/maxb1906/geometre) suite** — audit suite — network, Windows security, Active Directory, applications, storage. Driven by the `geometre.exe` console (“Workstation assessment”, “Domain assessment” profiles); still usable on its own. Common suite contract: [socle v2](https://github.com/maxb1906/socle/blob/main/CONTRACT.md).
+
 A **portable** tool that audits the security configuration of a **Windows** workstation or server. A single executable, no installation and no PowerShell behind the scenes: run it on the machine, it checks its local configuration weaknesses in a few seconds and produces a **report** with a compliance score and, for each issue, a plain-language explanation and the PowerShell command to fix it.
 
 Built for technicians, freelancers and MSPs working with small businesses. A companion to [Arpent](https://github.com/maxb1906/arpent): Arpent audits the network, Aplomb audits the inside of each machine.
