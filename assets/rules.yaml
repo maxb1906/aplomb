@@ -12,7 +12,8 @@
 #   admin        true si le contrôle exige les droits administrateur
 #   refs         références indicatives
 #   remediation  commande PowerShell (modèle Go text/template ; {{ps .x}} cite une valeur)
-#   text.fr/en   title, summary (pour le client), detail (technique), impact, gpo
+#   text.fr/en/nl title, summary (pour le client), detail (technique), impact, gpo
+#                (nl : chemins GPO laissés en anglais, repli champ par champ nl → en)
 #                Les variables {nom} sont remplacées par les paramètres du constat.
 
 # ---------------------------------------------------------------- Système
@@ -47,6 +48,11 @@
         Critical beyond 60 days.
       impact: Installing updates may require a restart.
       gpo: Computer Configuration > Administrative Templates > Windows Components > Windows Update
+    nl:
+      title: "Windows-updates lopen achter"
+      summary: "De laatst geïnstalleerde update dateert van {date} ({days} dagen geleden). Sindsdien verholpen lekken blijven op deze computer misbruikbaar."
+      detail: "Meest recente datum in Win32_QuickFixEngineering ({kb}). Waarschuwing na 30 dagen, Kritiek na 60 dagen."
+      impact: "Het installeren van updates kan een herstart vereisen."
 
 - id: SYS-013
   category: system
@@ -81,6 +87,11 @@
       impact: >-
         Enable it in the UEFI setup. Moving from BIOS to UEFI boot requires converting
         the disk (mbr2gpt): plan ahead.
+    nl:
+      title: "Secure Boot is uitgeschakeld"
+      summary: "Secure Boot verhindert dat malware vóór Windows start. Het is uitgeschakeld of niet beschikbaar (firmware {firmware})."
+      detail: "HKLM\\SYSTEM\\CurrentControlSet\\Control\\SecureBoot\\State\\UEFISecureBootEnabled ≠ 1, of opstarten in legacy-BIOS (Secure Boot vereist UEFI)."
+      impact: "Schakel het in via de UEFI-instellingen. Overstappen van BIOS naar UEFI vereist een conversie van de schijf (mbr2gpt): plan dit vooraf."
 
 # ---------------------------------------------------------------- Services
 - id: SVC-001
@@ -113,6 +124,11 @@
         Unquoted ImagePath containing spaces, outside %SystemRoot%. Critical if an
         intermediate folder is writable by non-administrators (exploitable), Warning otherwise.
       impact: Adding the quotes is safe; the service must be restarted to take it into account.
+    nl:
+      title: "Service met een pad zonder aanhalingstekens"
+      summary: "Het pad van deze service bevat spaties maar staat niet tussen aanhalingstekens. Windows kan dan een ander programma starten dat op de verkeerde plaats staat, met de rechten van de service."
+      detail: "ImagePath zonder aanhalingstekens met spaties, buiten %SystemRoot%. Kritiek als een tussenliggende map beschrijfbaar is door niet-beheerders (misbruikbaar), anders Waarschuwing."
+      impact: "Aanhalingstekens toevoegen is veilig; de service moet opnieuw worden gestart om het toe te passen."
 
 - id: SVC-002
   category: services
@@ -151,6 +167,11 @@
         icacls /remove only removes explicit entries: if the rights are inherited, fix the
         parent folder. Check that the software still works (some poorly designed programs
         write into their install folder).
+    nl:
+      title: "Serviceprogramma beschrijfbaar door gebruikers"
+      summary: "Gebruikers zonder beheerdersrechten kunnen het programma van een service of de map ervan wijzigen. Elk van hen kan zo de volledige controle over de computer nemen."
+      detail: "Rechten voor Everyone, Users, Authenticated Users…: het uitvoerbare bestand wijzigen of vervangen in zijn map (Kritiek); alleen een bestand aan de map toevoegen, waarmee een DLL kan worden geplaatst (Waarschuwing)."
+      impact: "icacls /remove verwijdert alleen expliciete vermeldingen: als de rechten overgenomen zijn, corrigeer dan de bovenliggende map. Controleer dat de software nog werkt (sommige slecht ontworpen programma's schrijven in hun installatiemap)."
 
 - id: SVC-003
   category: services
@@ -185,6 +206,11 @@
         SetValue, CreateSubKey, WriteDAC or WriteOwner rights for non-administrator groups
         on HKLM\SYSTEM\CurrentControlSet\Services\<service>.
       impact: Only explicit entries are removed; check the result with Get-Acl.
+    nl:
+      title: "Serviceconfiguratie beschrijfbaar door gebruikers"
+      summary: "De registerconfiguratie van deze service kan worden gewijzigd door gebruikers zonder beheerdersrechten: zij kunnen er het programma van hun keuze mee laten uitvoeren met systeemrechten."
+      detail: "Rechten SetValue, CreateSubKey, WriteDAC of WriteOwner voor niet-beheergroepen op HKLM\\SYSTEM\\CurrentControlSet\\Services\\<service>."
+      impact: "Alleen expliciete vermeldingen worden verwijderd; controleer het resultaat met Get-Acl."
 
 - id: SVC-004
   category: services
@@ -220,6 +246,11 @@
       impact: >-
         Identify the software before disabling it. If it is legitimate, reinstall it under
         "Program Files".
+    nl:
+      title: "Systeemservice gestart vanuit een gebruikersmap"
+      summary: "Een service van derden draait met de hoogste rechten (SYSTEM) vanuit een gebruikers- of tijdelijke map. Dat is ongebruikelijk voor legitieme software en typisch voor ongewenste software."
+      detail: "LocalSystem-service waarvan het uitvoerbare bestand onder \\Users\\, \\AppData\\, \\Temp\\ of \\Downloads\\ staat."
+      impact: "Identificeer de software voordat u ze uitschakelt. Als ze legitiem is, installeer ze dan opnieuw onder \"Program Files\"."
 
 - id: SVC-005
   category: services
@@ -256,6 +287,11 @@
         printer (Microsoft virtual printers excluded).
       impact: No printing or printer sharing will be possible from this machine any more.
       gpo: Computer Configuration > Policies > Windows Settings > Security Settings > System Services > Print Spooler
+    nl:
+      title: "Afdrukservice draait onnodig"
+      summary: "De afdrukservice (spooler) draait op een server die niet afdrukt, of op een domeincontroller. Ze lag aan de basis van ernstige lekken en hoort daar niet te draaien."
+      detail: "Spooler-service actief op een domeincontroller, of op een server zonder geïnstalleerde printer (virtuele printers van Microsoft uitgezonderd)."
+      impact: "Afdrukken of printers delen vanaf deze computer is dan niet meer mogelijk."
 
 # ---------------------------------------------------------------- Tâches planifiées
 - id: TSK-001
@@ -295,6 +331,11 @@
       impact: >-
         Only explicit entries are removed; if the rights are inherited, fix the parent
         folder. Then check that the task still works.
+    nl:
+      title: "Taak met hoge rechten die een beschrijfbaar bestand uitvoert"
+      summary: "Een geplande taak met hoge rechten start een programma of script dat elke gebruiker kan wijzigen of vervangen. Het wijzigen ervan volstaat om de volledige controle over de computer te nemen."
+      detail: "Ingeschakelde taak die draait als SYSTEM, LocalService, NetworkService, Administrators of met \"hoogste rechten\", waarvan het uitvoerbare bestand, het script of hun map beschrijfbaar is door niet-beheergroepen (ook een ontbrekend uitvoerbaar bestand in een beschrijfbare map)."
+      impact: "Alleen expliciete vermeldingen worden verwijderd; als de rechten overgenomen zijn, corrigeer dan de bovenliggende map. Controleer daarna dat de taak nog werkt."
 
 - id: TSK-002
   category: tasks
@@ -325,6 +366,11 @@
         Executable or script under %TEMP%, AppData, Users\Public, Downloads, or under
         ProgramData in a folder writable by non-administrators.
       impact: Check where the task comes from before disabling it; if it is legitimate, move the program under "Program Files".
+    nl:
+      title: "Taak met hoge rechten gestart vanuit een tijdelijke of gebruikersmap"
+      summary: "Een taak met hoge rechten start een programma in een tijdelijke, profiel- of openbare map. Dat is een riskante praktijk en een gangbare persistentietechniek van malware."
+      detail: "Uitvoerbaar bestand of script onder %TEMP%, AppData, Users\\Public, Downloads, of onder ProgramData in een map die beschrijfbaar is door niet-beheerders."
+      impact: "Ga na waar de taak vandaan komt voordat u ze uitschakelt; als ze legitiem is, verplaats het programma dan naar \"Program Files\"."
 
 - id: TSK-003
   category: tasks
@@ -362,6 +408,11 @@
         bitsadmin /transfer.
       impact: >-
         Disabling the task does not remove any malware: if in doubt, have the machine scanned.
+    nl:
+      title: "Geplande taak met een verdachte opdracht"
+      summary: "Een taak voert een opdracht uit die typisch is voor malware (gecodeerde of verborgen PowerShell-opdracht, download, mshta…). Ze moet worden onderzocht."
+      detail: "Aanwijzingen: powershell -EncodedCommand / -WindowStyle Hidden / downloaden en uitvoeren, mshta, rundll32 of regsvr32 met een URL, certutil -urlcache/-decode, bitsadmin /transfer."
+      impact: "Het uitschakelen van de taak verwijdert geen malware: laat de computer bij twijfel scannen."
 
 - id: TSK-004
   category: tasks
@@ -384,6 +435,10 @@
         Non-Microsoft scheduled tasks are hidden or do not state their author. This is often
         harmless, but they deserve a look.
       detail: Task outside \Microsoft\ with Settings.Hidden = true or an empty RegistrationInfo.Author.
+    nl:
+      title: "Verborgen taak of taak zonder auteur"
+      summary: "Geplande taken van buiten Microsoft zijn verborgen of vermelden hun auteur niet. Dat is vaak onschuldig, maar ze verdienen een blik."
+      detail: "Taak buiten \\Microsoft\\ met Settings.Hidden = true of een lege RegistrationInfo.Author."
 
 - id: TSK-005
   category: tasks
@@ -408,6 +463,11 @@
         are useless and can be deleted.
       detail: Action executable not found after resolving variables and the system path.
       impact: Check that the program is not on a network or removable drive missing during the audit.
+    nl:
+      title: "Verweesde geplande taak"
+      summary: "Geplande taken starten een programma dat niet meer bestaat (verwijderde software). Ze zijn nutteloos en kunnen worden verwijderd."
+      detail: "Uitvoerbaar bestand van de actie niet gevonden na het oplossen van de variabelen en het systeempad."
+      impact: "Controleer dat het programma niet op een netwerk- of verwisselbaar station staat dat tijdens de audit ontbrak."
 
 # ---------------------------------------------------------------- Comptes et mots de passe
 - id: ACC-001
@@ -441,6 +501,11 @@
         workstation, 14 for a server or domain controller.
       impact: Applies at the next password changes; let users know.
       gpo: Computer Configuration > Policies > Windows Settings > Security Settings > Account Policies > Password Policy > Minimum password length
+    nl:
+      title: "Minimale wachtwoordlengte te kort"
+      summary: "Wachtwoorden mogen slechts {current} tekens lang zijn. Korte wachtwoorden worden snel geraden of gekraakt; er zijn er minstens {want} nodig."
+      detail: "NetUserModalsGet: usrmod0_min_passwd_len. Drempel: 12 tekens voor een werkstation, 14 voor een server of domeincontroller."
+      impact: "Geldt bij de volgende wachtwoordwijzigingen; verwittig de gebruikers."
 
 - id: ACC-002
   category: accounts
@@ -472,6 +537,11 @@
         A threshold that is too low can lock users out (or be abused to lock them out on
         purpose): 10 attempts over 15 minutes is a common compromise.
       gpo: Computer Configuration > Policies > Windows Settings > Security Settings > Account Policies > Account Lockout Policy
+    nl:
+      title: "Geen accountvergrendeling na mislukte aanmeldingen"
+      summary: "Een aanvaller kan zoveel wachtwoorden proberen als hij wil zonder dat het account wordt vergrendeld."
+      detail: "NetUserModalsGet niveau 3 — vergrendelingsdrempel = 0."
+      impact: "Een te lage drempel kan gebruikers buitensluiten (of misbruikt worden om ze opzettelijk buiten te sluiten): 10 pogingen over 15 minuten is een gangbaar compromis."
 
 - id: ACC-003
   category: accounts
@@ -502,6 +572,10 @@
         expiration is no longer recommended when passwords are long: increasing the length
         is preferred.
       gpo: Computer Configuration > Policies > Windows Settings > Security Settings > Account Policies > Password Policy
+    nl:
+      title: "Wachtwoorden verlopen nooit en zijn niet lang genoeg om dat te compenseren"
+      summary: "Wachtwoorden verlopen nooit, en hun minimale lengte is niet hoog genoeg om dat goed te maken. Een uitgelekt wachtwoord blijft dan onbeperkt geldig."
+      detail: "Onbeperkte maximale wachtwoordleeftijd en minimale lengte onder 14 tekens. Regelmatig laten verlopen wordt niet meer aangeraden bij lange wachtwoorden: een grotere lengte heeft de voorkeur."
 
 - id: ACC-004
   category: accounts
@@ -538,6 +612,11 @@
         compensating).
       impact: Applies at the next password changes.
       gpo: Computer Configuration > Policies > Windows Settings > Security Settings > Account Policies > Password Policy > Password must meet complexity requirements
+    nl:
+      title: "Wachtwoordcomplexiteit uitgeschakeld"
+      summary: "Wachtwoorden hoeven geen hoofdletters, kleine letters, cijfers of symbolen te combineren, terwijl ze kort zijn: \"wachtwoord\" zou worden aanvaard."
+      detail: "SamQueryInformationDomain: DOMAIN_PASSWORD_COMPLEX ontbreekt in PasswordProperties, met een minimale lengte onder 14 tekens (een lengte van 14 of meer geldt als compenserend)."
+      impact: "Geldt bij de volgende wachtwoordwijzigingen."
 
 - id: ACC-005
   category: accounts
@@ -563,6 +642,10 @@
         personal password.
       detail: Account with RID 501 without the UF_ACCOUNTDISABLE flag.
       gpo: Computer Configuration > Policies > Windows Settings > Security Settings > Local Policies > Security Options > Accounts — Guest account status
+    nl:
+      title: "Gastaccount ingeschakeld"
+      summary: "Het gastaccount (Guest) is ingeschakeld: iedereen kan zich aanmelden of shares openen zonder persoonlijk wachtwoord."
+      detail: "Account met RID 501 zonder de vlag UF_ACCOUNTDISABLE."
 
 - id: ACC-006
   category: accounts
@@ -597,6 +680,11 @@
         Check that another named administrator account exists and works before disabling
         it. If this account is managed by LAPS, it can stay enabled.
       gpo: Computer Configuration > Policies > Windows Settings > Security Settings > Local Policies > Security Options > Accounts — Administrator account status
+    nl:
+      title: "Ingebouwd Administrator-account ingeschakeld"
+      summary: "Het ingebouwde account \"Administrator\" is ingeschakeld. De naam is algemeen bekend en het wordt nooit vergrendeld: het is het eerste doelwit van wachtwoordaanvallen."
+      detail: "Lokaal account met RID 500 ingeschakeld."
+      impact: "Controleer dat een ander benoemd beheerdersaccount bestaat en werkt voordat u het uitschakelt. Als dit account door LAPS wordt beheerd, mag het ingeschakeld blijven."
 
 - id: ACC-007
   category: accounts
@@ -629,6 +717,11 @@
         Admins (RID 512), Enterprise Admins (RID 519) and Entra ID admin roles. Threshold:
         more than {max}.
       impact: Check with the client who really needs administrator rights before removing a member.
+    nl:
+      title: "Te veel leden in de groep Administrators"
+      summary: "{count} accounts of groepen (naast de ingebouwde) hebben beheerdersrechten op deze computer. Elk van hen kan hier alles: deze lijst moet tot het strikte minimum beperkt blijven."
+      detail: "Leden van S-1-5-32-544, zonder de ingebouwde Administrator (RID 500), Domain Admins (RID 512), Enterprise Admins (RID 519) en de beheerdersrollen van Entra ID. Drempel: meer dan {max}."
+      impact: "Ga met de klant na wie echt beheerdersrechten nodig heeft voordat u een lid verwijdert."
 
 - id: ACC-008
   category: accounts
@@ -654,6 +747,11 @@
         password is accessible to anyone who knows its name.
       detail: UF_PASSWD_NOTREQD flag on an enabled local account.
       impact: The account will need a password before it is next used.
+    nl:
+      title: "Lokaal account toegestaan zonder wachtwoord"
+      summary: "Ingeschakelde lokale accounts mogen geen wachtwoord hebben. Een account zonder wachtwoord is toegankelijk voor iedereen die de naam kent."
+      detail: "Vlag UF_PASSWD_NOTREQD op een ingeschakeld lokaal account."
+      impact: "Het account heeft een wachtwoord nodig vóór het volgende gebruik."
 
 - id: ACC-009
   category: accounts
@@ -683,6 +781,11 @@
         UF_DONT_EXPIRE_PASSWD flag on an enabled local account, while the policy sets a
         maximum password age and a minimum length below 14 characters.
       impact: The user will have to change their password at the next deadline; do not apply to service accounts without planning their rotation.
+    nl:
+      title: "Lokaal account waarvan het wachtwoord nooit verloopt"
+      summary: "Het beleid vereist dat wachtwoorden worden gewijzigd, maar ingeschakelde lokale accounts zijn vrijgesteld: hun wachtwoord kan jarenlang hetzelfde blijven."
+      detail: "Vlag UF_DONT_EXPIRE_PASSWD op een ingeschakeld lokaal account, terwijl het beleid een maximale wachtwoordleeftijd en een minimale lengte onder 14 tekens instelt."
+      impact: "De gebruiker moet zijn wachtwoord bij de volgende vervaldatum wijzigen; niet toepassen op serviceaccounts zonder hun vernieuwing te plannen."
 
 - id: ACC-010
   category: accounts
@@ -725,6 +828,11 @@
         Windows LAPS is configured through GPO (Active Directory) or Intune (Entra ID);
         Update-LapsADSchema changes the AD schema and is run once per forest.
       gpo: Computer Configuration > Policies > Administrative Templates > System > LAPS > Configure password backup directory
+    nl:
+      title: "Wachtwoord van de lokale beheerder niet beheerd (geen LAPS)"
+      summary: "Het wachtwoord van de lokale beheerder wordt niet door LAPS beheerd. Het is waarschijnlijk op meerdere computers hetzelfde: wie er één steelt, krijgt toegang tot allemaal."
+      detail: "Noch Windows LAPS (BackupDirectory ≠ 0 in het beleid of de lokale configuratie), noch het oude LAPS (AdmPwdEnabled = 1 en extensie geïnstalleerd) op een computer die lid is van een domein of van Entra ID."
+      impact: "Windows LAPS wordt geconfigureerd via GPO (Active Directory) of Intune (Entra ID); Update-LapsADSchema wijzigt het AD-schema en wordt één keer per forest uitgevoerd."
 
 # ---------------------------------------------------------------- BitLocker
 - id: BDE-001
@@ -767,6 +875,11 @@
         restarting. Encryption runs in the background; a restart may be requested to test
         the TPM.
       gpo: Computer Configuration > Administrative Templates > Windows Components > BitLocker Drive Encryption
+    nl:
+      title: "Systeemstation niet versleuteld"
+      summary: "Het Windows-station is niet versleuteld. Bij diefstal of verlies van de computer (of de schijf) kan iedereen alle gegevens lezen."
+      detail: "Win32_EncryptableVolume van het systeemvolume: ConversionStatus = ontsleuteld. Kritiek op een draagbaar toestel, Waarschuwing op een desktop of server."
+      impact: "Noteer en bewaar de herstelsleutel (AD, Entra ID of een kluis) VÓÓR de herstart. De versleuteling loopt op de achtergrond; een herstart kan worden gevraagd om de TPM te testen."
 
 - id: BDE-002
   category: bitlocker
@@ -798,6 +911,11 @@
         Encrypted volume (ConversionStatus 1 or 4) with ProtectionStatus = 0: suspended
         protection (often after a BIOS update) or device encryption waiting for activation.
       impact: If no protector exists (encryption pending), first add a TPM protector and a recovery password.
+    nl:
+      title: "BitLocker-beveiliging onderbroken"
+      summary: "Het station is versleuteld maar de beveiliging is onderbroken: de sleutel staat onversleuteld op de schijf, die dus kan worden gelezen alsof ze niet versleuteld was."
+      detail: "Versleuteld volume (ConversionStatus 1 of 4) met ProtectionStatus = 0: onderbroken beveiliging (vaak na een BIOS-update) of apparaatversleuteling die op activering wacht."
+      impact: "Als er geen beschermer bestaat (versleuteling in afwachting), voeg dan eerst een TPM-beschermer en een herstelwachtwoord toe."
 
 - id: BDE-003
   category: bitlocker
@@ -831,6 +949,11 @@
         The user will have to type the PIN at every startup. The "Require additional
         authentication at startup" policy must allow a PIN.
       gpo: Computer Configuration > Administrative Templates > Windows Components > BitLocker Drive Encryption > Operating System Drives > Require additional authentication at startup
+    nl:
+      title: "Laptop alleen beschermd door TPM, zonder pincode"
+      summary: "De laptop ontgrendelt zijn schijf automatisch bij het opstarten. Een goed uitgeruste dief kan hardwareaanvallen proberen; een opstartpincode blokkeert die."
+      detail: "Beschermers van het systeemvolume — TPM, zonder TPM+pincode of opstartsleutel."
+      impact: "De gebruiker moet bij elke start de pincode intikken. Het beleid \"Require additional authentication at startup\" moet een pincode toestaan."
 
 - id: BDE-004
   category: bitlocker
@@ -858,6 +981,11 @@
         replaced or the BIOS is updated, the data would be lost.
       detail: No RecoveryPassword (numerical) protector on an encrypted volume.
       impact: Keep the recovery password somewhere safe (AD, Entra ID, a vault), never on the machine itself.
+    nl:
+      title: "Versleuteld volume zonder herstelwachtwoord"
+      summary: "Dit versleutelde volume heeft geen herstelwachtwoord: bij een defecte TPM, een vervangen moederbord of een BIOS-update zouden de gegevens verloren gaan."
+      detail: "Geen beschermer RecoveryPassword (numeriek) op een versleuteld volume."
+      impact: "Bewaar het herstelwachtwoord op een veilige plaats (AD, Entra ID, een kluis), nooit op de computer zelf."
 
 - id: BDE-005
   category: bitlocker
@@ -884,6 +1012,11 @@
         stolen or reused.
       detail: Fixed data volume (VolumeType 1) with a drive letter and ConversionStatus = decrypted.
       impact: Auto-unlock requires the system volume to be encrypted; back up the recovery key.
+    nl:
+      title: "Gegevensvolume niet versleuteld"
+      summary: "Een gegevensschijf of -partitie is niet versleuteld: de inhoud kan worden gelezen als de schijf wordt gestolen of hergebruikt."
+      detail: "Vast gegevensvolume (VolumeType 1) met een stationsletter en ConversionStatus = ontsleuteld."
+      impact: "Automatisch ontgrendelen vereist dat het systeemvolume versleuteld is; maak een back-up van de herstelsleutel."
 
 - id: BDE-006
   category: bitlocker
@@ -916,6 +1049,10 @@
         Joined machine, encrypted system volume, and neither OSRequireActiveDirectoryBackup
         nor OSActiveDirectoryBackup in HKLM\SOFTWARE\Policies\Microsoft\FVE.
       gpo: Computer Configuration > Administrative Templates > Windows Components > BitLocker Drive Encryption > Operating System Drives > Choose how BitLocker-protected operating system drives can be recovered
+    nl:
+      title: "Back-up van de herstelsleutel niet afgedwongen"
+      summary: "Geen enkel beleid vereist dat de BitLocker-herstelsleutel in de directory wordt bewaard. Vanaf de computer valt niet na te gaan of de sleutel er echt staat: controleer het in AD of Entra ID."
+      detail: "Computer lid van een domein, versleuteld systeemvolume, en noch OSRequireActiveDirectoryBackup noch OSActiveDirectoryBackup in HKLM\\SOFTWARE\\Policies\\Microsoft\\FVE."
 
 # ---------------------------------------------------------------- Microsoft Defender
 - id: DEF-001
@@ -942,6 +1079,10 @@
         was found: malicious files are not blocked.
       detail: MSFT_MpComputerStatus — RealTimeProtectionEnabled or AntivirusEnabled = false, Normal mode.
       gpo: Computer Configuration > Administrative Templates > Windows Components > Microsoft Defender Antivirus > Real-time Protection > Turn off real-time protection
+    nl:
+      title: "Realtime antivirusbeveiliging uitgeschakeld"
+      summary: "De realtimebeveiliging van Microsoft Defender is uitgeschakeld en er is geen andere actieve antivirus gevonden: kwaadaardige bestanden worden niet tegengehouden."
+      detail: "MSFT_MpComputerStatus — RealTimeProtectionEnabled of AntivirusEnabled = false, modus Normal."
 
 - id: DEF-002
   category: defender
@@ -973,6 +1114,11 @@
       impact: >-
         Set it in Windows Security > Virus & threat protection > Manage settings, or in
         Intune; not through PowerShell.
+    nl:
+      title: "Manipulatiebeveiliging uitgeschakeld"
+      summary: "Malware die beheerdersrechten heeft verkregen, kan Defender uitschakelen. Manipulatiebeveiliging (Tamper Protection) verhindert dat."
+      detail: "MSFT_MpComputerStatus — IsTamperProtected = false."
+      impact: "In te stellen via Windows-beveiliging > Virus- en bedreigingsbeveiliging > Instellingen beheren, of in Intune; niet via PowerShell."
 
 - id: DEF-003
   category: defender
@@ -997,6 +1143,11 @@
         recognised.
       detail: MSFT_MpComputerStatus — AntivirusSignatureAge above 7 days.
       impact: If the update fails, check access to Windows Update or the WSUS server.
+    nl:
+      title: "Verouderde antivirushandtekeningen"
+      summary: "De handtekeningen van Microsoft Defender zijn {days} dagen oud: recente bedreigingen worden niet herkend."
+      detail: "MSFT_MpComputerStatus — AntivirusSignatureAge hoger dan 7 dagen."
+      impact: "Als de update mislukt, controleer dan de toegang tot Windows Update of de WSUS-server."
 
 - id: DEF-004
   category: defender
@@ -1035,6 +1186,11 @@
         exclusions requires administrator rights; policy ones are visible without.
       impact: Check with the software vendor which specific exclusions are needed before removing.
       gpo: Computer Configuration > Administrative Templates > Windows Components > Microsoft Defender Antivirus > Exclusions
+    nl:
+      title: "Te ruime antivirusuitsluiting"
+      summary: "Microsoft Defender negeert een groot deel van de computer (een volledig station, de gebruikersprofielen, tijdelijke mappen of uitvoerbare bestandstypen). Malware hoeft er alleen maar te staan om onopgemerkt te blijven."
+      detail: "Paduitsluitingen (station, \\Users, \\Temp, AppData, Downloads…), extensie-uitsluitingen (exe, dll, ps1, bat…) of procesuitsluitingen (powershell, cmd, mshta…). Lokale uitsluitingen lezen vereist beheerdersrechten; die uit het beleid zijn zonder zichtbaar."
+      impact: "Vraag de softwareleverancier welke specifieke uitsluitingen nodig zijn voordat u ze verwijdert."
 
 - id: DEF-005
   category: defender
@@ -1059,6 +1215,10 @@
         new threats are detected later.
       detail: MSFT_MpPreference — MAPSReporting = 0 or SubmitSamplesConsent = 2 (never).
       gpo: Computer Configuration > Administrative Templates > Windows Components > Microsoft Defender Antivirus > MAPS
+    nl:
+      title: "Cloudbeveiliging uitgeschakeld"
+      summary: "De cloudbeveiliging van Defender (of het automatisch indienen van voorbeelden) is uitgeschakeld: nieuwe bedreigingen worden later gedetecteerd."
+      detail: "MSFT_MpPreference — MAPSReporting = 0 of SubmitSamplesConsent = 2 (nooit)."
 
 - id: DEF-006
   category: defender
@@ -1083,6 +1243,10 @@
         miners…).
       detail: MSFT_MpPreference — PUAProtection = 0.
       gpo: Computer Configuration > Administrative Templates > Windows Components > Microsoft Defender Antivirus > Configure detection for potentially unwanted applications
+    nl:
+      title: "Blokkering van mogelijk ongewenste toepassingen uitgeschakeld"
+      summary: "Defender laat mogelijk ongewenste software installeren (werkbalken, adware, cryptominers…)."
+      detail: "MSFT_MpPreference — PUAProtection = 0."
 
 - id: DEF-007
   category: defender
@@ -1115,6 +1279,11 @@
         enables, in audit mode, the rule that protects LSASS against credential theft.
       impact: Start in Audit mode and review the logs before switching to Block mode.
       gpo: Computer Configuration > Administrative Templates > Windows Components > Microsoft Defender Antivirus > Microsoft Defender Exploit Guard > Attack Surface Reduction
+    nl:
+      title: "Geen enkele regel voor het verminderen van de aanvalsoppervlakte"
+      summary: "Geen enkele ASR-regel (attack surface reduction) is actief. Deze regels blokkeren gedrag dat typisch is voor aanvallen (Office-macro's die programma's starten, diefstal van aanmeldgegevens uit het geheugen…)."
+      detail: "MSFT_MpPreference — geen ASR-regel in de modus Block, Audit of Warn. De voorgestelde opdracht schakelt in auditmodus de regel in die LSASS beschermt tegen diefstal van aanmeldgegevens."
+      impact: "Begin in de modus Audit en bekijk de logboeken voordat u naar de modus Block overschakelt."
 
 # ---------------------------------------------------------------- Partages SMB
 - id: SMB-001
@@ -1154,6 +1323,11 @@
       impact: >-
         Then grant access to the group that really needs it (Grant-SmbShareAccess) before
         users lose access.
+    nl:
+      title: "Share beschrijfbaar door iedereen"
+      summary: "Een gedeelde map kan door alle gebruikers (of zelfs zonder account) worden gewijzigd. Ransomware die vanaf eender welk werkstation start, kan de inhoud versleutelen of vernietigen."
+      detail: "Niet-beheers-share waarvan de share-machtigingen ÉN de NTFS-machtigingen schrijftoegang geven aan Everyone, Users, Authenticated Users, Guests of ANONYMOUS."
+      impact: "Geef daarna toegang aan de groep die die echt nodig heeft (Grant-SmbShareAccess), voordat gebruikers hun toegang verliezen."
 
 - id: SMB-002
   category: smb
@@ -1184,6 +1358,11 @@
         Non-administrative share whose share and NTFS permissions grant read access to a
         broad group, without write access.
       impact: Then grant read access to the group that needs it (Grant-SmbShareAccess -AccessRight Read).
+    nl:
+      title: "Share leesbaar door iedereen"
+      summary: "Een gedeelde map kan door alle gebruikers worden gelezen. Controleer dat ze niets vertrouwelijks bevat (lonen, contracten, back-ups…)."
+      detail: "Niet-beheers-share waarvan de share- en NTFS-machtigingen leestoegang geven aan een brede groep, zonder schrijftoegang."
+      impact: "Geef daarna leestoegang aan de groep die die nodig heeft (Grant-SmbShareAccess -AccessRight Read)."
 
 - id: SMB-003
   category: smb
@@ -1214,6 +1393,11 @@
       impact: >-
         An old copier or NAS that only speaks SMBv1 will no longer reach this machine's
         shares: identify them first (Microsoft-Windows-SMBServer/Audit log).
+    nl:
+      title: "SMBv1-server ingeschakeld"
+      summary: "De computer aanvaardt nog het oude bestandsdelingsprotocol SMBv1, verouderd en de oorzaak van ransomware zoals WannaCry."
+      detail: "MSFT_SmbServerConfiguration.EnableSMB1Protocol = true (of register LanmanServer\\Parameters\\SMB1 ≠ 0 met het stuurprogramma srv actief)."
+      impact: "Een oud kopieerapparaat of NAS dat alleen SMBv1 spreekt, bereikt de shares van deze computer niet meer: breng ze eerst in kaart (logboek Microsoft-Windows-SMBServer/Audit)."
 
 - id: SMB-004
   category: smb
@@ -1242,6 +1426,11 @@
       impact: >-
         A restart is required. Access to an old SMBv1 NAS or copier will stop: plan its
         update or replacement.
+    nl:
+      title: "SMBv1-client ingeschakeld"
+      summary: "De computer kan nog via SMBv1, een verouderd en kwetsbaar protocol, verbinding maken met andere apparaten."
+      detail: "Stuurprogramma mrxsmb10 aanwezig en niet uitgeschakeld."
+      impact: "Een herstart is vereist. De toegang tot een oud SMBv1-NAS of -kopieerapparaat stopt: plan de update of vervanging ervan."
 
 - id: SMB-005
   category: smb
@@ -1275,6 +1464,11 @@
         server, Critical on a domain controller.
       impact: Check compatibility with old devices (NAS, copiers); slight performance cost.
       gpo: Computer Configuration > Policies > Windows Settings > Security Settings > Local Policies > Security Options > Microsoft network server — Digitally sign communications (always)
+    nl:
+      title: "SMB-ondertekening niet vereist"
+      summary: "Bestandsuitwisselingen met deze computer hoeven niet te worden ondertekend: een aanvaller op het netwerk kan een verbinding doorsturen om zich als een gebruiker voor te doen."
+      detail: "RequireSecuritySignature = false aan serverzijde. Waarschuwing op een werkstation of server, Kritiek op een domeincontroller."
+      impact: "Controleer de compatibiliteit met oude apparaten (NAS, kopieerapparaten); lichte prestatiekost."
 
 - id: SMB-006
   category: smb
@@ -1303,6 +1497,11 @@
       impact: >-
         NAS devices set up with guest access will no longer be reachable: create an account on them.
       gpo: Computer Configuration > Administrative Templates > Network > Lanman Workstation > Enable insecure guest logons
+    nl:
+      title: "Onveilige gastaanmeldingen toegestaan"
+      summary: "De computer maakt verbinding met shares zonder enige verificatie, waardoor een kwaadwillige server hem vervalste bestanden kan bezorgen."
+      detail: "AllowInsecureGuestAuth = 1 (beleid of LanmanWorkstation\\Parameters)."
+      impact: "NAS-apparaten die met gasttoegang zijn ingesteld, zijn dan niet meer bereikbaar: maak er een account op aan."
 
 # ---------------------------------------------------------------- Pare-feu
 - id: FW-001
@@ -1332,6 +1531,11 @@
       detail: Profile {profile} — FirewallEnabled = false, and no active third-party firewall found.
       impact: Check that no application relies on open ports without an explicit rule (test them after enabling).
       gpo: Computer Configuration > Policies > Windows Settings > Security Settings > Windows Defender Firewall with Advanced Security
+    nl:
+      title: "Firewall uitgeschakeld"
+      summary: "Windows Firewall is uitgeschakeld voor een netwerktype: de computer aanvaardt alle inkomende verbindingen als hij ermee verbonden is (bijvoorbeeld op openbare wifi)."
+      detail: "Profiel {profile} — FirewallEnabled = false, en geen actieve firewall van derden gevonden."
+      impact: "Controleer dat geen enkele toepassing steunt op open poorten zonder expliciete regel (test ze na het inschakelen)."
 
 - id: FW-002
   category: firewall
@@ -1358,6 +1562,11 @@
       detail: Profile {profile} — DefaultInboundAction = Allow.
       impact: Services without an allow rule will become unreachable from the network.
       gpo: Computer Configuration > Policies > Windows Settings > Security Settings > Windows Defender Firewall with Advanced Security > Properties > Inbound connections
+    nl:
+      title: "Firewall standaard open voor inkomend verkeer"
+      summary: "De firewall staat aan maar laat standaard elke verbinding binnen die niet expliciet wordt geblokkeerd: hij beschermt bijna niets."
+      detail: "Profiel {profile} — DefaultInboundAction = Allow."
+      impact: "Services zonder toestemmingsregel worden onbereikbaar vanaf het netwerk."
 
 - id: FW-003
   category: firewall
@@ -1382,6 +1591,11 @@
         limited to a program: it cancels out the firewall.
       detail: Enabled inbound "Allow" rule, LocalPorts = *, RemoteAddresses = *, with no program or service.
       impact: Identify the application that needs this rule and replace it with a rule limited to its ports.
+    nl:
+      title: "Firewallregel die alles toestaat"
+      summary: "Een regel staat inkomend verkeer toe op alle poorten, vanaf alle adressen, zonder beperking tot een programma: hij heft de firewall op."
+      detail: "Ingeschakelde inkomende regel \"Allow\", LocalPorts = *, RemoteAddresses = *, zonder programma of service."
+      impact: "Identificeer de toepassing die deze regel nodig heeft en vervang ze door een regel die beperkt is tot haar poorten."
 
 - id: FW-004
   category: firewall
@@ -1414,6 +1628,11 @@
         Enabled inbound rule on the Public profile, RemoteAddresses = *, covering RDP 3389,
         SMB 445/139, WinRM 5985/5986, SSH, Telnet, FTP, VNC or a database.
       impact: The service will no longer be reachable from a public network; use a VPN for remote access.
+    nl:
+      title: "Gevoelige poort open voor iedereen op openbare netwerken"
+      summary: "Een gevoelige service (extern bureaublad, bestandsdeling, beheer op afstand, database…) is bereikbaar vanaf elk adres wanneer de computer op een openbaar netwerk zit (hotel, station, gastwifi)."
+      detail: "Ingeschakelde inkomende regel op het profiel Public, RemoteAddresses = *, voor RDP 3389, SMB 445/139, WinRM 5985/5986, SSH, Telnet, FTP, VNC of een database."
+      impact: "De service is dan niet meer bereikbaar vanaf een openbaar netwerk; gebruik een VPN voor toegang op afstand."
 
 - id: FW-005
   category: firewall
@@ -1440,6 +1659,11 @@
         would only have to take its place to be reachable from the network.
       detail: Enabled inbound rule limited to a program whose file or folder is writable by non-administrators.
       impact: Only explicit entries are removed; check that the program still works.
+    nl:
+      title: "Firewallregel voor een beschrijfbaar programma"
+      summary: "De firewall laat verbindingen toe naar een programma dat elke gebruiker kan vervangen: malware hoeft alleen zijn plaats in te nemen om vanaf het netwerk bereikbaar te zijn."
+      detail: "Ingeschakelde inkomende regel, beperkt tot een programma waarvan het bestand of de map beschrijfbaar is door niet-beheerders."
+      impact: "Alleen expliciete vermeldingen worden verwijderd; controleer dat het programma nog werkt."
 
 # ---------------------------------------------------------------- Durcissement système (suite)
 - id: SYS-001
@@ -1470,6 +1694,11 @@
       detail: EnableLUA = 0, or ConsentPromptBehaviorAdmin = 0 (elevate without prompting).
       impact: A restart is required. Administrators will see confirmation prompts again.
       gpo: Computer Configuration > Policies > Windows Settings > Security Settings > Local Policies > Security Options > User Account Control
+    nl:
+      title: "Gebruikersaccountbeheer (UAC) uitgeschakeld"
+      summary: "UAC is uitgeschakeld of ingesteld om zonder vragen te verhogen: elk programma dat een beheerder start, krijgt stilletjes de volledige controle."
+      detail: "EnableLUA = 0, of ConsentPromptBehaviorAdmin = 0 (verhogen zonder vragen)."
+      impact: "Een herstart is vereist. Beheerders zien opnieuw bevestigingsvensters."
 
 - id: SYS-002
   category: system
@@ -1501,6 +1730,10 @@
         AlwaysInstallElevated = 1 in both HKLM and HKCU (Critical). HKLM alone is not
         exploitable as long as the user value is not set (Warning).
       gpo: Computer Configuration and User Configuration > Administrative Templates > Windows Components > Windows Installer > Always install with elevated privileges
+    nl:
+      title: "Installaties altijd met verhoogde rechten (AlwaysInstallElevated)"
+      summary: "Windows installeert elk MSI-pakket met systeemrechten: elke gebruiker kan zo beheerder van de computer worden."
+      detail: "AlwaysInstallElevated = 1 zowel in HKLM als in HKCU (Kritiek). Alleen HKLM is niet misbruikbaar zolang de gebruikerswaarde niet is ingesteld (Waarschuwing)."
 
 - id: SYS-003
   category: system
@@ -1528,6 +1761,11 @@
       detail: fDenyTSConnections = 0 and UserAuthentication = 0 (Network Level Authentication disabled).
       impact: Very old RDP clients (before Windows 7) will no longer be able to connect.
       gpo: Computer Configuration > Administrative Templates > Windows Components > Remote Desktop Services > Remote Desktop Session Host > Security > Require user authentication for remote connections by using Network Level Authentication
+    nl:
+      title: "Extern bureaublad zonder verificatie op netwerkniveau (NLA)"
+      summary: "Extern bureaublad is ingeschakeld en toont het aanmeldscherm aan iedereen vóór enige verificatie, wat de computer blootstelt aan aanvallen en lekken in de service."
+      detail: "fDenyTSConnections = 0 en UserAuthentication = 0 (verificatie op netwerkniveau uitgeschakeld)."
+      impact: "Zeer oude RDP-clients (vóór Windows 7) kunnen geen verbinding meer maken."
 
 - id: SYS-004
   category: system
@@ -1556,6 +1794,11 @@
       detail: DNSClient\EnableMulticast policy missing or ≠ 0.
       impact: No effect on a network with working DNS; preferably deploy through GPO.
       gpo: Computer Configuration > Administrative Templates > Network > DNS Client > Turn off multicast name resolution
+    nl:
+      title: "Naamomzetting LLMNR ingeschakeld"
+      summary: "Als een naam niet in DNS staat, vraagt de computer het aan het hele lokale netwerk. Een aanvaller kan in de plaats antwoorden en aanmeldgegevens onderscheppen."
+      detail: "Beleid DNSClient\\EnableMulticast ontbreekt of ≠ 0."
+      impact: "Geen effect op een netwerk met een werkende DNS; bij voorkeur uitrollen via GPO."
 
 - id: SYS-005
   category: system
@@ -1580,6 +1823,11 @@
         on the local network intercept credentials.
       detail: NetbiosOptions ≠ 2 on at least one interface (0 = from DHCP, 1 = enabled).
       impact: Check that no old device or software depends on NetBIOS names (old NAS, line-of-business apps).
+    nl:
+      title: "NetBIOS over TCP/IP ingeschakeld"
+      summary: "NetBIOS, een oud mechanisme voor naamomzetting, is actief: net als LLMNR laat het een aanvaller op het lokale netwerk aanmeldgegevens onderscheppen."
+      detail: "NetbiosOptions ≠ 2 op minstens één interface (0 = via DHCP, 1 = ingeschakeld)."
+      impact: "Controleer dat geen enkel oud apparaat of programma van NetBIOS-namen afhangt (oude NAS, bedrijfstoepassingen)."
 
 - id: SYS-006
   category: system
@@ -1608,6 +1856,11 @@
       impact: >-
         Takes effect at the next logon. This setting is rarely legitimate: have the
         passwords of accounts that logged on to this machine changed.
+    nl:
+      title: "Wachtwoorden leesbaar in het geheugen bewaard (WDigest)"
+      summary: "Windows bewaart de wachtwoorden van aangemelde gebruikers in een leesbare vorm in het geheugen. Een aanvaller die de computer overneemt, haalt ze meteen op."
+      detail: "SecurityProviders\\WDigest\\UseLogonCredential = 1 (vaak achtergelaten door een tool of een aanvaller)."
+      impact: "Wordt van kracht bij de volgende aanmelding. Deze instelling is zelden legitiem: laat de wachtwoorden wijzigen van de accounts die zich op deze computer hebben aangemeld."
 
 - id: SYS-007
   category: system
@@ -1643,6 +1896,11 @@
       impact: >-
         A restart is required. Unsigned third-party modules (smart card readers, old
         antivirus) may no longer load: test in audit mode first (events 3065/3066).
+    nl:
+      title: "LSA-procesbeveiliging uitgeschakeld"
+      summary: "Het proces dat de aanmeldgeheimen bewaart (LSASS) is niet beschermd: tools voor het stelen van aanmeldgegevens kunnen het geheugen ervan lezen."
+      detail: "lsass.exe is geen beschermd proces (gelezen met beheerdersrechten), of RunAsPPL / RunAsPPLBoot ontbreekt."
+      impact: "Een herstart is vereist. Niet-ondertekende modules van derden (smartcardlezers, oude antivirus) kunnen niet meer laden: test eerst in auditmodus (gebeurtenissen 3065/3066)."
 
 - id: SYS-008
   category: system
@@ -1681,6 +1939,11 @@
         Incompatible with NTLMv1, MS-CHAPv2 and Kerberos unconstrained delegation. Not
         supported on a domain controller.
       gpo: Computer Configuration > Administrative Templates > System > Device Guard > Turn On Virtualization Based Security
+    nl:
+      title: "Credential Guard draait niet"
+      summary: "Credential Guard, dat de aanmeldgeheimen isoleert in een door virtualisatie beschermde zone, draait niet."
+      detail: "Win32_DeviceGuard.SecurityServicesRunning bevat 1 niet."
+      impact: "Vereist UEFI, Secure Boot en hardwarevirtualisatie; herstart vereist. Onverenigbaar met NTLMv1, MS-CHAPv2 en onbeperkte Kerberos-delegatie. Niet ondersteund op een domeincontroller."
 
 - id: SYS-009
   category: system
@@ -1706,6 +1969,11 @@
         antivirus protections (AMSI): attackers use it to go unnoticed.
       detail: PowerShell 2.0 engine present (registry PowerShellEngine = 2.0 and .NET 2 assembly in the GAC).
       impact: A few very old scripts (started with "-Version 2") will no longer work.
+    nl:
+      title: "Windows PowerShell 2.0 geïnstalleerd"
+      summary: "Het oude PowerShell 2.0 is geïnstalleerd. Het ondersteunt noch moderne logboekregistratie noch de antivirusbeveiliging (AMSI): aanvallers gebruiken het om onopgemerkt te blijven."
+      detail: "PowerShell 2.0-engine aanwezig (register PowerShellEngine = 2.0 en .NET 2-assembly in de GAC)."
+      impact: "Enkele zeer oude scripts (gestart met \"-Version 2\") werken niet meer."
 
 - id: SYS-010
   category: system
@@ -1736,6 +2004,11 @@
       detail: ScriptBlockLogging\EnableScriptBlockLogging policy ≠ 1.
       impact: Increases the size of the Microsoft-Windows-PowerShell/Operational log; plan to enlarge it.
       gpo: Computer Configuration > Administrative Templates > Windows Components > Windows PowerShell > Turn on PowerShell Script Block Logging
+    nl:
+      title: "Logboekregistratie van PowerShell-scripts uitgeschakeld"
+      summary: "Uitgevoerde PowerShell-opdrachten worden niet vastgelegd: na een incident is moeilijk te achterhalen wat een aanvaller heeft gedaan."
+      detail: "Beleid ScriptBlockLogging\\EnableScriptBlockLogging ≠ 1."
+      impact: "Vergroot het logboek Microsoft-Windows-PowerShell/Operational; plan een grotere maximale omvang."
 
 - id: SYS-011
   category: system
@@ -1764,3 +2037,8 @@
       detail: NoDriveTypeAutoRun without bit 0x04 (removable) or 0xFF, and NoAutorun ≠ 1.
       impact: Users will have to open the content of USB sticks and CDs themselves.
       gpo: Computer Configuration > Administrative Templates > Windows Components > AutoPlay Policies > Turn off Autoplay
+    nl:
+      title: "Automatisch uitvoeren van verwisselbare media"
+      summary: "AutoRun of AutoPlay is actief voor USB-sticks en verwisselbare media: een vervalste stick insteken kan volstaan om een programma te starten."
+      detail: "NoDriveTypeAutoRun zonder bit 0x04 (verwisselbaar) of 0xFF, en NoAutorun ≠ 1."
+      impact: "Gebruikers moeten de inhoud van USB-sticks en cd's zelf openen."

@@ -83,3 +83,33 @@ func TestEvaluateProfilesAndPanics(t *testing.T) {
 		t.Errorf("panic : %+v", res[1])
 	}
 }
+
+// TestDutchTexts : chaque règle a son titre, son résumé et son détail en
+// néerlandais, avec les mêmes variables {nom} que l'anglais.
+func TestDutchTexts(t *testing.T) {
+	c, err := Default()
+	if err != nil {
+		t.Fatal(err)
+	}
+	vars := func(s string) string {
+		var v []string
+		for _, f := range strings.Fields(strings.NewReplacer("{", " {", "}", "} ").Replace(s)) {
+			if strings.HasPrefix(f, "{") && strings.HasSuffix(f, "}") {
+				v = append(v, f)
+			}
+		}
+		return strings.Join(v, ",")
+	}
+	for _, r := range c.Rules {
+		nl, en := r.Texts["nl"], r.Texts["en"]
+		if nl.Title == "" || nl.Summary == "" || nl.Detail == "" || (en.Impact != "" && nl.Impact == "") {
+			t.Errorf("%s : néerlandais incomplet", r.ID)
+		}
+		if vars(nl.Summary) != vars(en.Summary) || vars(nl.Detail) != vars(en.Detail) {
+			t.Errorf("%s : variables différentes de l'anglais", r.ID)
+		}
+		if r.Text("nl").GPO != en.GPO {
+			t.Errorf("%s : repli GPO", r.ID)
+		}
+	}
+}

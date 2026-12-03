@@ -79,8 +79,8 @@ type Rule struct {
 }
 
 // Text renvoie les textes dans lang, avec repli champ par champ sur le
-// français (sur l'anglais d'abord pour le néerlandais, dont les textes de
-// règles ne sont pas encore traduits).
+// français (sur l'anglais pour le néerlandais : les chemins GPO néerlandais
+// ne sont pas traduits, les noms anglais des stratégies font foi).
 func (r *Rule) Text(lang string) Text {
 	t, fr := r.Texts[lang], r.Texts["fr"]
 	if lang == "nl" {
