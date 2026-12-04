@@ -17,7 +17,7 @@ Aplomb is a **read-only compliance checking tool**: it **never changes** the aud
 
 The report contains sensitive information (accounts, paths, weaknesses): treat it as **confidential** and do not leave it lying around on a USB stick.
 
-## What Aplomb checks (57 rules)
+## What Aplomb checks (65 rules)
 
 | Category | Example checks |
 |---|---|
@@ -26,9 +26,12 @@ The report contains sensitive information (accounts, paths, weaknesses): treat i
 | **Scheduled tasks** (5) | privileged task running a writable file, risky locations, suspicious commands (encoded PowerShell, mshta, certutil…), hidden and orphaned tasks |
 | **Accounts and passwords** (10) | minimum length, lockout, expiration, complexity, Guest, built-in Administrator, Administrators group members, passwordless accounts, LAPS |
 | **BitLocker** (6) | unencrypted system and data volumes, suspended protection, TPM-only on laptops, recovery password, enforced backup |
-| **Microsoft Defender** (7) | real-time, tamper protection, signatures, overly broad exclusions, cloud, PUA, ASR rules |
+| **Microsoft Defender** (8) | real-time, tamper protection, signatures, overly broad exclusions, cloud, PUA, ASR rules (presence, then essential rules in Block mode) |
 | **SMB shares** (6) | shares open to everyone for write/read (share **and** NTFS permissions), SMBv1 server and client, signing, guest access |
 | **Windows Firewall** (5) | disabled profiles, "Allow" inbound default, allow-all rules, sensitive ports open on the Public profile, writable programs |
+| **Office macros** (2) | macros allowed in files from the Internet, macros run without warning (Word, Excel, PowerPoint) |
+| **Management and devices** (2) | computer neither domain-joined nor enrolled in Intune/MDM, unrestricted removable storage |
+| **Browsers** (3) | SmartScreen / Safe Browsing not enforced, browser password manager not controlled, freely installable extensions (Edge, Chrome) |
 
 `aplomb rules` lists every rule. They are defined in [assets/rules.yaml](assets/rules.yaml) (in-house rules; indicative references to Microsoft, ANSSI and MITRE ATT&CK).
 

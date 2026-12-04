@@ -46,7 +46,7 @@ func Rank(level string) int {
 }
 
 // Categories dans l'ordre d'affichage du rapport.
-var Categories = []string{"system", "services", "tasks", "accounts", "bitlocker", "defender", "smb", "firewall"}
+var Categories = []string{"system", "services", "tasks", "accounts", "bitlocker", "defender", "smb", "firewall", "office", "devices", "browsers"}
 
 // Text regroupe les textes d'une règle dans une langue. Les variables {nom}
 // sont remplacées par les paramètres du constat.

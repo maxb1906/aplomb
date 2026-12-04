@@ -7,6 +7,7 @@ import (
 	"github.com/maxb1906/aplomb/internal/checks/bitlocker"
 	"github.com/maxb1906/aplomb/internal/checks/defender"
 	"github.com/maxb1906/aplomb/internal/checks/firewall"
+	"github.com/maxb1906/aplomb/internal/checks/posture"
 	"github.com/maxb1906/aplomb/internal/checks/services"
 	"github.com/maxb1906/aplomb/internal/checks/smb"
 	"github.com/maxb1906/aplomb/internal/checks/system"
@@ -26,6 +27,7 @@ var sections = []section{
 	{"smb", func(s *model.Snapshot) { s.SMB = smb.Collect() }},
 	{"firewall", func(s *model.Snapshot) { s.Firewall = firewall.Collect(s.Host) }},
 	{"system", func(s *model.Snapshot) { s.System = system.Collect(s.Host) }},
+	{"posture", func(s *model.Snapshot) { s.Posture = posture.Collect(s.Host) }},
 }
 
 // Collect lit la configuration de la machine (lecture seule).

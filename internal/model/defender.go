@@ -11,7 +11,9 @@ type Defender struct {
 	// Policy* : paramètres imposés par stratégie (lisibles sans admin).
 	PolicyRealTimeOff bool        `json:"policy_realtime_off,omitempty"`
 	PolicyExclusions  []Exclusion `json:"policy_exclusions,omitempty"`
-	Gaps              Gaps        `json:"gaps,omitempty"`
+	// PolicyASR : règles ASR imposées par stratégie (GPO, Intune) ; prioritaires sur les préférences.
+	PolicyASR []ASRRule `json:"policy_asr,omitempty"`
+	Gaps      Gaps      `json:"gaps,omitempty"`
 }
 
 // DefenderStatus vient de MSFT_MpComputerStatus.

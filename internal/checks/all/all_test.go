@@ -42,9 +42,13 @@ func TestCatalogMatchesEvaluators(t *testing.T) {
 // Chaque règle a une référence et un préfixe d'identifiant cohérent avec sa catégorie.
 func TestRuleConventions(t *testing.T) {
 	prefix := map[string]string{"system": "SYS", "services": "SVC", "tasks": "TSK", "accounts": "ACC",
-		"bitlocker": "BDE", "defender": "DEF", "smb": "SMB", "firewall": "FW"}
+		"bitlocker": "BDE", "defender": "DEF", "smb": "SMB", "firewall": "FW", "office": "OFF", "devices": "MDM|USB", "browsers": "BRW"}
 	for _, r := range catalog(t).Rules {
-		if !strings.HasPrefix(r.ID, prefix[r.Category]+"-") {
+		ok := false
+		for _, p := range strings.Split(prefix[r.Category], "|") {
+			ok = ok || strings.HasPrefix(r.ID, p+"-")
+		}
+		if !ok {
 			t.Errorf("%s : préfixe attendu %s- pour la catégorie %s", r.ID, prefix[r.Category], r.Category)
 		}
 		if len(r.Refs) == 0 {
@@ -116,6 +120,8 @@ func TestHealthyWorkstation(t *testing.T) {
 		"FW-001": "pass", "FW-002": "pass", "FW-003": "pass", "FW-004": "pass", "FW-005": "pass",
 		"SYS-001": "pass", "SYS-002": "pass", "SYS-003": "not_applicable", "SYS-004": "pass", "SYS-005": "pass", "SYS-006": "pass",
 		"SYS-007": "pass", "SYS-008": "pass", "SYS-009": "pass", "SYS-010": "pass", "SYS-011": "pass",
+		"DEF-008": "pass", "OFF-001": "pass", "OFF-002": "pass", "MDM-001": "pass", "USB-001": "pass",
+		"BRW-001": "pass", "BRW-002": "pass", "BRW-003": "pass",
 	})
 	for id, r := range got {
 		if r.Status == rules.Fail {
@@ -136,6 +142,23 @@ func TestVulnerableWorkstation(t *testing.T) {
 	})
 	objects(t, got["SVC-001"], "VulnSvc", "UnqWarn")
 	objects(t, got["SVC-004"], "Updater")
+	check(t, "vulnerable", got, map[string]string{
+		"DEF-007": "fail", "DEF-008": "not_applicable",
+		"OFF-001": "fail/warning", "OFF-002": "fail/critical", "MDM-001": "fail/info", "USB-001": "fail/info",
+		"BRW-001": "fail", "BRW-002": "fail", "BRW-003": "fail",
+	})
+	objects(t, got["OFF-001"], "Word", "Excel")
+	objects(t, got["OFF-002"], "Word")
+	objects(t, got["BRW-003"], "Google Chrome", "Microsoft Edge")
+	if f := finding(got["BRW-001"], "Google Chrome"); f == nil || f.Level != "warning" || !f.GPO {
+		t.Errorf("BRW-001 Chrome désactivé par stratégie → Attention (%+v)", f)
+	}
+	if f := finding(got["BRW-001"], "Microsoft Edge"); f == nil || f.Level == "warning" {
+		t.Errorf("BRW-001 Edge par défaut → Information (%+v)", f)
+	}
+	if f := finding(got["OFF-001"], "Excel"); f == nil || !strings.Contains(f.Remediation, `Office\16.0\excel\Security`) {
+		t.Errorf("remédiation OFF-001 : %+v", f)
+	}
 	check(t, "vulnerable", got, map[string]string{
 		"TSK-001": "fail/critical", "TSK-002": "fail/warning", "TSK-003": "fail/warning", "TSK-004": "fail/info", "TSK-005": "fail/info",
 	})
@@ -227,6 +250,41 @@ func TestOtherAntivirus(t *testing.T) {
 	for _, r := range res {
 		if r.Category == "defender" && r.Status != rules.NotApplicable {
 			t.Errorf("%s = %s, attendu not_applicable", r.RuleID, r.Status)
+		}
+	}
+}
+
+// DEF-008 : règles clés en audit ou absentes ; la stratégie l'emporte sur les préférences.
+func TestASRDetail(t *testing.T) {
+	s := fixture(t, "healthy-workstation")
+	s.Defender.PolicyASR = []model.ASRRule{{ID: "9E6C4E1F-7D60-472F-BA1A-A39EF669E4B2", Action: 2}}
+	res, err := catalog(t).Evaluate(s, rules.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range res {
+		switch r.RuleID {
+		case "DEF-007":
+			if r.Status != rules.Pass {
+				t.Errorf("DEF-007 = %s", r.Status)
+			}
+		case "DEF-008":
+			if r.Status != rules.Fail || len(r.Findings) != 9 || !r.GPO {
+				t.Errorf("DEF-008 = %s, %d constats", r.Status, len(r.Findings))
+			}
+			if f := finding(r, "Block credential stealing from the Windows local security authority subsystem (lsass.exe) (audit)"); f == nil {
+				t.Errorf("LSASS en audit : %+v", r.Findings)
+			}
+		}
+	}
+}
+
+// Sans section « posture » (relevé ancien), les nouvelles règles ne concluent pas.
+func TestPostureMissing(t *testing.T) {
+	got := evaluate(t, "dc", rules.Options{})
+	for _, id := range []string{"OFF-001", "MDM-001", "BRW-001"} {
+		if got[id].Status == rules.Fail || got[id].Status == rules.Pass {
+			t.Errorf("%s = %s", id, got[id].Status)
 		}
 	}
 }

@@ -31,9 +31,12 @@ $expected = [ordered]@{
     'FW-004'  = 'Aplomb Lab - RDP public'
     'SYS-002' = ''
     'SYS-006' = ''
+    'BRW-002' = ''
+    'BRW-003' = ''
 }
 # Contrôles qui dépendent de la présence de Defender sur la machine.
-$optional = @{ 'DEF-004' = 'C:\Users' }
+$optional = @{ 'DEF-004' = 'C:\Users'; 'DEF-008' = ''; 'OFF-001' = 'Word'; 'OFF-002' = 'Word'; 'BRW-001' = 'Microsoft Edge' }
+# OFF-* : seulement si Word est installé (sinon non applicable).
 
 $r = Load $Report
 $byRule = @{}

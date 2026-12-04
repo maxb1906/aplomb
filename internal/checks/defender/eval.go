@@ -18,6 +18,7 @@ func init() {
 	rules.Register("DEF-005", cloud)
 	rules.Register("DEF-006", pua)
 	rules.Register("DEF-007", asr)
+	rules.Register("DEF-008", asrDetail)
 }
 
 // status renvoie l'état de Defender, ou l'Outcome à rendre : non applicable si
@@ -168,13 +169,16 @@ func pua(c *rules.Ctx) rules.Outcome {
 }
 
 func asr(c *rules.Ctx) rules.Outcome {
-	p, o := prefs(c)
+	d, o := status(c)
 	if o != nil {
 		return *o
 	}
+	if d.Prefs == nil && len(d.PolicyASR) == 0 {
+		return rules.Missing(d.Gaps.Get("status"))
+	}
 	n := 0
-	for _, r := range p.ASR {
-		if r.Action == 1 || r.Action == 2 || r.Action == 6 {
+	for _, a := range EffectiveASR(d) {
+		if asrActive(a) {
 			n++
 		}
 	}

@@ -155,5 +155,18 @@ Step 'DEF-004 exclusions Defender trop larges' {
     }
 }
 
+# --- Office, navigateurs (stratégies, valeurs propres au lab) ---------------
+Step 'OFF-001/OFF-002 macros Word activées sans avertissement (compte courant)' {
+    $k = 'HKCU:\SOFTWARE\Policies\Microsoft\Office\16.0\word\Security'
+    if (-not (Test-Path $k)) { New-Item -Path $k -Force | Out-Null }
+    Set-ItemProperty -Path $k -Name VBAWarnings -Value 1 -Type DWord
+    Set-ItemProperty -Path $k -Name blockcontentexecutionfrominternet -Value 0 -Type DWord
+}
+Step 'BRW-001 SmartScreen désactivé dans Edge par stratégie' {
+    $k = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge'
+    if (-not (Test-Path $k)) { New-Item -Path $k -Force | Out-Null }
+    Set-ItemProperty -Path $k -Name SmartScreenEnabled -Value 0 -Type DWord
+}
+
 Write-Host 'Machine de laboratoire dégradée. Lancez Aplomb, puis lab\undo-vulnerable.ps1 -ConfirmLab ou restaurez le snapshot.' -ForegroundColor Cyan
 exit 0

@@ -1085,5 +1085,102 @@
     "lsa_protected": false,
     "credential_guard": false,
     "psv2": true
+  },
+  "posture": {
+    "values": {
+      "office_word_internet": {
+        "path": "HKCU\\SOFTWARE\\Policies\\Microsoft\\Office\\16.0\\word\\Security",
+        "name": "blockcontentexecutionfrominternet",
+        "exists": false
+      },
+      "office_word_vbawarnings": {
+        "path": "HKCU\\SOFTWARE\\Microsoft\\Office\\16.0\\word\\Security",
+        "name": "VBAWarnings",
+        "exists": true,
+        "num": 1
+      },
+      "office_excel_internet": {
+        "path": "HKCU\\SOFTWARE\\Policies\\Microsoft\\Office\\16.0\\excel\\Security",
+        "name": "blockcontentexecutionfrominternet",
+        "exists": true,
+        "num": 0,
+        "policy": true
+      },
+      "office_excel_vbawarnings": {
+        "path": "HKCU\\SOFTWARE\\Policies\\Microsoft\\Office\\16.0\\excel\\Security",
+        "name": "VBAWarnings",
+        "exists": false
+      },
+      "office_powerpoint_internet": {
+        "path": "HKCU\\SOFTWARE\\Policies\\Microsoft\\Office\\16.0\\powerpoint\\Security",
+        "name": "blockcontentexecutionfrominternet",
+        "exists": false
+      },
+      "office_powerpoint_vbawarnings": {
+        "path": "HKCU\\SOFTWARE\\Policies\\Microsoft\\Office\\16.0\\powerpoint\\Security",
+        "name": "VBAWarnings",
+        "exists": false
+      },
+      "usb_deny_all": {
+        "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\RemovableStorageDevices",
+        "name": "Deny_All",
+        "exists": false
+      },
+      "usb_disk_deny_read": {
+        "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\RemovableStorageDevices\\{53f5630d-b6bf-11d0-94f2-00a0c91efb8b}",
+        "name": "Deny_Read",
+        "exists": false
+      },
+      "usb_disk_deny_write": {
+        "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\RemovableStorageDevices\\{53f5630d-b6bf-11d0-94f2-00a0c91efb8b}",
+        "name": "Deny_Write",
+        "exists": false
+      },
+      "usbstor_start": {
+        "path": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\USBSTOR",
+        "name": "Start",
+        "exists": true,
+        "num": 3
+      },
+      "edge_smartscreen": {
+        "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+        "name": "SmartScreenEnabled",
+        "exists": false
+      },
+      "edge_password": {
+        "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+        "name": "PasswordManagerEnabled",
+        "exists": false
+      },
+      "chrome_sb_level": {
+        "path": "HKLM\\SOFTWARE\\Policies\\Google\\Chrome",
+        "name": "SafeBrowsingProtectionLevel",
+        "exists": true,
+        "num": 0,
+        "policy": true
+      },
+      "chrome_sb_enabled": {
+        "path": "HKLM\\SOFTWARE\\Policies\\Google\\Chrome",
+        "name": "SafeBrowsingEnabled",
+        "exists": false
+      },
+      "chrome_password": {
+        "path": "HKLM\\SOFTWARE\\Policies\\Google\\Chrome",
+        "name": "PasswordManagerEnabled",
+        "exists": false
+      }
+    },
+    "office": [
+      "word",
+      "excel"
+    ],
+    "office_user": "PC\\admin",
+    "browsers": [
+      "chrome",
+      "edge"
+    ],
+    "chrome_blocklist": [
+      "abcdefgh"
+    ]
   }
 }

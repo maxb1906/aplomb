@@ -2042,3 +2042,290 @@
       summary: "AutoRun of AutoPlay is actief voor USB-sticks en verwisselbare media: een vervalste stick insteken kan volstaan om een programma te starten."
       detail: "NoDriveTypeAutoRun zonder bit 0x04 (verwisselbaar) of 0xFF, en NoAutorun ≠ 1."
       impact: "Gebruikers moeten de inhoud van USB-sticks en cd's zelf openen."
+
+- id: DEF-008
+  category: defender
+  level: warning
+  refs:
+    - name: "Microsoft — Attack surface reduction rules reference"
+      url: https://learn.microsoft.com/defender-endpoint/attack-surface-reduction-rules-reference
+    - name: "MITRE ATT&CK T1204.002 — Malicious File"
+      url: https://attack.mitre.org/techniques/T1204/002/
+  remediation: |
+    Add-MpPreference -AttackSurfaceReductionRules_Ids {{.id}} -AttackSurfaceReductionRules_Actions AuditMode
+  text:
+    fr:
+      title: Règle de réduction de la surface d'attaque essentielle non bloquante
+      summary: >-
+        Des règles ASR sont actives, mais l'une des règles essentielles (macros Office,
+        pièces jointes, vol de mots de passe en mémoire, clés USB, pilotes vulnérables)
+        n'est pas en mode Bloquer : elle est absente, désactivée, ou seulement en audit.
+      detail: >-
+        Règles ASR effectives (stratégie GPO/Intune prioritaire sur MSFT_MpPreference) ;
+        attendu : action 1 (Bloquer). État relevé : {state}.
+      impact: >-
+        Passer d'abord en Audit (commande proposée), consulter l'observateur d'événements
+        (Microsoft-Windows-Windows Defender/Operational, ID 1122) puis passer en Bloquer
+        (-AttackSurfaceReductionRules_Actions Enabled).
+      gpo: Configuration ordinateur > Modèles d'administration > Composants Windows > Antivirus Microsoft Defender > Microsoft Defender Exploit Guard > Réduction de la surface d'attaque > Configurer les règles de la réduction de la surface d'attaque
+    en:
+      title: Essential attack surface reduction rule not blocking
+      summary: >-
+        ASR rules are active, but one of the essential rules (Office macros, attachments,
+        credential theft from memory, USB drives, vulnerable drivers) is not in Block
+        mode: it is missing, disabled or in audit only.
+      detail: >-
+        Effective ASR rules (GPO/Intune policy takes precedence over MSFT_MpPreference);
+        expected: action 1 (Block). Current state: {state}.
+      impact: >-
+        Start in Audit (suggested command), review Event Viewer
+        (Microsoft-Windows-Windows Defender/Operational, ID 1122), then switch to Block
+        (-AttackSurfaceReductionRules_Actions Enabled).
+      gpo: Computer Configuration > Administrative Templates > Windows Components > Microsoft Defender Antivirus > Microsoft Defender Exploit Guard > Attack Surface Reduction > Configure Attack Surface Reduction rules
+    nl:
+      title: "Essentiële regel voor vermindering van de aanvalsoppervlakte blokkeert niet"
+      summary: "Er zijn ASR-regels actief, maar een van de essentiële regels (Office-macro's, bijlagen, diefstal van wachtwoorden uit het geheugen, USB-sticks, kwetsbare stuurprogramma's) staat niet in de modus Blokkeren: ze ontbreekt, is uitgeschakeld of staat alleen in controlemodus."
+      detail: "Effectieve ASR-regels (GPO/Intune-beleid heeft voorrang op MSFT_MpPreference); verwacht: actie 1 (Blokkeren). Huidige status: {state}."
+      impact: "Begin in controlemodus (voorgestelde opdracht), bekijk Logboeken (Microsoft-Windows-Windows Defender/Operational, ID 1122) en schakel daarna over naar Blokkeren (-AttackSurfaceReductionRules_Actions Enabled)."
+
+- id: OFF-001
+  category: office
+  level: warning
+  refs:
+    - name: "Microsoft — Macros from the internet are blocked by default in Office"
+      url: https://learn.microsoft.com/microsoft-365-apps/security/internet-macros-blocked
+    - name: "MITRE ATT&CK T1566.001 — Spearphishing Attachment"
+      url: https://attack.mitre.org/techniques/T1566/001/
+  remediation: |
+    $k = 'HKCU:\SOFTWARE\Policies\Microsoft\Office\16.0\{{.key}}\Security'
+    if (-not (Test-Path $k)) { New-Item -Path $k -Force | Out-Null }
+    Set-ItemProperty -Path $k -Name blockcontentexecutionfrominternet -Value 1 -Type DWord
+  text:
+    fr:
+      title: Macros des fichiers venus d'Internet autorisées
+      summary: >-
+        Une stratégie lève le blocage des macros dans les documents téléchargés ou reçus
+        par e-mail. C'est la porte d'entrée la plus courante des rançongiciels en PME.
+      detail: >-
+        HKCU\SOFTWARE\Policies\Microsoft\Office\16.0\<application>\Security —
+        blockcontentexecutionfrominternet = 0, ou VBAWarnings = 1 (« activer toutes les
+        macros »), pour le compte qui a lancé l'audit.
+      impact: Les documents légitimes venus d'Internet devront être débloqués (propriétés du fichier) ou placés dans un emplacement approuvé.
+      gpo: Configuration utilisateur > Modèles d'administration > Microsoft Word 2016 (Excel, PowerPoint) > Options Word > Sécurité > Centre de gestion de la confidentialité > Bloquer l'exécution des macros dans les fichiers Office provenant d'Internet
+    en:
+      title: Macros allowed in files from the Internet
+      summary: >-
+        A policy lifts the blocking of macros in documents downloaded or received by
+        e-mail. This is the most common entry point of ransomware in SMBs.
+      detail: >-
+        HKCU\SOFTWARE\Policies\Microsoft\Office\16.0\<application>\Security —
+        blockcontentexecutionfrominternet = 0, or VBAWarnings = 1 ("enable all macros"),
+        for the account that ran the audit.
+      impact: Legitimate documents from the Internet must be unblocked (file properties) or stored in a trusted location.
+      gpo: User Configuration > Administrative Templates > Microsoft Word 2016 (Excel, PowerPoint) > Word Options > Security > Trust Center > Block macros from running in Office files from the Internet
+    nl:
+      title: "Macro's in bestanden van internet toegestaan"
+      summary: "Een beleid heft de blokkering op van macro's in gedownloade of per e-mail ontvangen documenten. Dit is de meest voorkomende toegangspoort voor ransomware in kmo's."
+      detail: "HKCU\\SOFTWARE\\Policies\\Microsoft\\Office\\16.0\\<toepassing>\\Security — blockcontentexecutionfrominternet = 0, of VBAWarnings = 1 (« alle macro's inschakelen »), voor het account dat de audit uitvoerde."
+      impact: "Legitieme documenten van internet moeten gedeblokkeerd worden (bestandseigenschappen) of op een vertrouwde locatie staan."
+
+- id: OFF-002
+  category: office
+  level: critical
+  refs:
+    - name: "Microsoft — Enable or disable macros in Microsoft 365 files"
+      url: https://support.microsoft.com/office/enable-or-disable-macros-in-microsoft-365-files-12b036fd-d140-4e74-b45e-16fed1a7e5c6
+    - name: "MITRE ATT&CK T1204.002 — Malicious File"
+      url: https://attack.mitre.org/techniques/T1204/002/
+  remediation: |
+    $k = 'HKCU:\SOFTWARE\Policies\Microsoft\Office\16.0\{{.key}}\Security'
+    if (-not (Test-Path $k)) { New-Item -Path $k -Force | Out-Null }
+    Set-ItemProperty -Path $k -Name VBAWarnings -Value 2 -Type DWord
+  text:
+    fr:
+      title: Macros Office exécutées sans avertissement
+      summary: >-
+        {app} exécute toutes les macros sans rien demander : un document piégé s'exécute
+        dès son ouverture.
+      detail: VBAWarnings = 1 (« Activer toutes les macros ») pour le compte qui a lancé l'audit (stratégie ou réglage local).
+      impact: Les macros internes non signées afficheront de nouveau la barre d'avertissement.
+      gpo: Configuration utilisateur > Modèles d'administration > Microsoft Word 2016 (Excel, PowerPoint) > Options Word > Sécurité > Centre de gestion de la confidentialité > Paramètres de notification des macros VBA
+    en:
+      title: Office macros run without warning
+      summary: >-
+        {app} runs every macro without asking: a malicious document runs as soon as it
+        is opened.
+      detail: VBAWarnings = 1 ("Enable all macros") for the account that ran the audit (policy or local setting).
+      impact: Unsigned internal macros will show the warning bar again.
+      gpo: User Configuration > Administrative Templates > Microsoft Word 2016 (Excel, PowerPoint) > Word Options > Security > Trust Center > VBA Macro Notification Settings
+    nl:
+      title: "Office-macro's worden zonder waarschuwing uitgevoerd"
+      summary: "{app} voert alle macro's uit zonder iets te vragen: een kwaadaardig document wordt uitgevoerd zodra het geopend wordt."
+      detail: "VBAWarnings = 1 (« Alle macro's inschakelen ») voor het account dat de audit uitvoerde (beleid of lokale instelling)."
+      impact: "Niet-ondertekende interne macro's tonen opnieuw de waarschuwingsbalk."
+
+- id: MDM-001
+  category: devices
+  level: info
+  refs:
+    - name: "Microsoft — Enroll devices in Microsoft Intune"
+      url: https://learn.microsoft.com/mem/intune/fundamentals/deployment-guide-enrollment
+  text:
+    fr:
+      title: Poste ni géré par stratégie de domaine ni par un MDM
+      summary: >-
+        Cette machine n'est ni jointe à un domaine Active Directory ni inscrite à un
+        service de gestion (Intune ou autre) : ses réglages de sécurité dépendent de
+        chaque utilisateur et ne peuvent pas être imposés ni vérifiés à distance.
+      detail: Hôte hors domaine ; aucune inscription avec ProviderID sous HKLM\SOFTWARE\Microsoft\Enrollments.
+      impact: L'inscription à Intune exige une licence (Microsoft 365 Business Premium, Intune Plan 1…).
+    en:
+      title: Computer managed neither by domain policy nor by an MDM
+      summary: >-
+        This machine is neither joined to an Active Directory domain nor enrolled in a
+        management service (Intune or other): its security settings depend on each user
+        and cannot be enforced or checked remotely.
+      detail: Host outside a domain; no enrollment with a ProviderID under HKLM\SOFTWARE\Microsoft\Enrollments.
+      impact: Intune enrollment requires a licence (Microsoft 365 Business Premium, Intune Plan 1…).
+    nl:
+      title: "Pc niet beheerd via domeinbeleid of MDM"
+      summary: "Deze machine is niet lid van een Active Directory-domein en niet ingeschreven bij een beheerdienst (Intune of andere): de beveiligingsinstellingen hangen af van elke gebruiker en kunnen niet op afstand worden opgelegd of gecontroleerd."
+      detail: "Host buiten een domein; geen inschrijving met ProviderID onder HKLM\\SOFTWARE\\Microsoft\\Enrollments."
+      impact: "Inschrijving bij Intune vereist een licentie (Microsoft 365 Business Premium, Intune Plan 1…)."
+
+- id: USB-001
+  category: devices
+  level: info
+  profiles: [workstation]
+  refs:
+    - name: "Microsoft — Control USB devices and other removable media"
+      url: https://learn.microsoft.com/defender-endpoint/control-usb-devices-using-intune
+    - name: "MITRE ATT&CK T1052.001 — Exfiltration over USB"
+      url: https://attack.mitre.org/techniques/T1052/001/
+  remediation: |
+    $k = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\RemovableStorageDevices\{53f5630d-b6bf-11d0-94f2-00a0c91efb8b}'
+    if (-not (Test-Path $k)) { New-Item -Path $k -Force | Out-Null }
+    Set-ItemProperty -Path $k -Name Deny_Write -Value 1 -Type DWord
+  text:
+    fr:
+      title: Stockage amovible sans restriction
+      summary: >-
+        Les clés USB et disques externes peuvent être lus et écrits librement : copie de
+        données hors de l'entreprise, introduction de programmes.
+      detail: >-
+        Aucune des stratégies RemovableStorageDevices Deny_All, Deny_Read ou Deny_Write
+        (disques amovibles) ; service USBSTOR non désactivé.
+      impact: Prévoir une exception pour les personnes qui en ont réellement besoin (sauvegardes sur disque externe, par exemple).
+      gpo: "Configuration ordinateur > Modèles d'administration > Système > Accès au stockage amovible > Disques amovibles : refuser l'accès en écriture"
+    en:
+      title: Unrestricted removable storage
+      summary: >-
+        USB drives and external disks can be freely read and written: data copied out of
+        the company, programs brought in.
+      detail: >-
+        None of the RemovableStorageDevices Deny_All, Deny_Read or Deny_Write (removable
+        disks) policies; USBSTOR service not disabled.
+      impact: Plan an exception for people who really need it (backups to an external disk, for example).
+      gpo: "Computer Configuration > Administrative Templates > System > Removable Storage Access > Removable Disks: Deny write access"
+    nl:
+      title: "Verwisselbare opslag zonder beperking"
+      summary: "USB-sticks en externe schijven kunnen vrij gelezen en beschreven worden: gegevens die het bedrijf verlaten, programma's die binnenkomen."
+      detail: "Geen van de beleidsregels RemovableStorageDevices Deny_All, Deny_Read of Deny_Write (verwisselbare schijven); USBSTOR-service niet uitgeschakeld."
+      impact: "Voorzie een uitzondering voor wie het echt nodig heeft (bijvoorbeeld back-ups op een externe schijf)."
+
+- id: BRW-001
+  category: browsers
+  level: info
+  refs:
+    - name: "Microsoft Edge — SmartScreenEnabled policy"
+      url: https://learn.microsoft.com/deployedge/microsoft-edge-policies#smartscreenenabled
+    - name: "Chrome Enterprise — SafeBrowsingProtectionLevel policy"
+      url: https://chromeenterprise.google/policies/#SafeBrowsingProtectionLevel
+  text:
+    fr:
+      title: Protection contre les sites malveillants non imposée
+      summary: >-
+        SmartScreen (Edge) ou la navigation sécurisée (Chrome) n'est pas imposé par
+        stratégie : l'utilisateur peut le couper, ou une stratégie l'a désactivé.
+      detail: >-
+        HKLM\SOFTWARE\Policies — Edge SmartScreenEnabled, Chrome SafeBrowsingProtectionLevel
+        / SafeBrowsingEnabled. État relevé : désactivé par stratégie (avertissement) ou
+        réglage par défaut non imposé (information).
+      gpo: Configuration ordinateur > Modèles d'administration > Microsoft Edge > Paramètres SmartScreen > Configurer Microsoft Defender SmartScreen
+    en:
+      title: Malicious site protection not enforced
+      summary: >-
+        SmartScreen (Edge) or Safe Browsing (Chrome) is not enforced by policy: the user
+        can turn it off, or a policy disabled it.
+      detail: >-
+        HKLM\SOFTWARE\Policies — Edge SmartScreenEnabled, Chrome SafeBrowsingProtectionLevel
+        / SafeBrowsingEnabled. State: disabled by policy (warning) or default setting not
+        enforced (information).
+      gpo: Computer Configuration > Administrative Templates > Microsoft Edge > SmartScreen settings > Configure Microsoft Defender SmartScreen
+    nl:
+      title: "Bescherming tegen kwaadaardige sites niet opgelegd"
+      summary: "SmartScreen (Edge) of Safe Browsing (Chrome) wordt niet via beleid opgelegd: de gebruiker kan het uitschakelen, of een beleid heeft het uitgeschakeld."
+      detail: "HKLM\\SOFTWARE\\Policies — Edge SmartScreenEnabled, Chrome SafeBrowsingProtectionLevel / SafeBrowsingEnabled. Status: uitgeschakeld via beleid (waarschuwing) of standaardinstelling niet opgelegd (informatie)."
+
+- id: BRW-002
+  category: browsers
+  level: info
+  refs:
+    - name: "Microsoft Edge — PasswordManagerEnabled policy"
+      url: https://learn.microsoft.com/deployedge/microsoft-edge-policies#passwordmanagerenabled
+    - name: "MITRE ATT&CK T1555.003 — Credentials from Web Browsers"
+      url: https://attack.mitre.org/techniques/T1555/003/
+  text:
+    fr:
+      title: Mots de passe enregistrés dans le navigateur sans encadrement
+      summary: >-
+        Le navigateur peut enregistrer les mots de passe professionnels : un programme
+        malveillant les vole en une fois, et ils quittent l'entreprise avec le profil
+        personnel synchronisé.
+      detail: PasswordManagerEnabled n'est pas fixé à 0 par stratégie (HKLM\SOFTWARE\Policies).
+      impact: Proposer un gestionnaire de mots de passe d'entreprise avant de couper celui du navigateur.
+      gpo: Configuration ordinateur > Modèles d'administration > Microsoft Edge > Gestionnaire de mots de passe et protection > Activer l'enregistrement des mots de passe dans le gestionnaire de mots de passe
+    en:
+      title: Passwords saved in the browser without control
+      summary: >-
+        The browser can save business passwords: malware steals them all at once, and
+        they leave the company with the synchronised personal profile.
+      detail: PasswordManagerEnabled is not set to 0 by policy (HKLM\SOFTWARE\Policies).
+      impact: Provide a business password manager before turning off the browser's one.
+      gpo: Computer Configuration > Administrative Templates > Microsoft Edge > Password manager and protection > Enable saving passwords to the password manager
+    nl:
+      title: "Wachtwoorden zonder toezicht in de browser opgeslagen"
+      summary: "De browser kan zakelijke wachtwoorden opslaan: malware steelt ze in één keer, en ze verlaten het bedrijf met het gesynchroniseerde persoonlijke profiel."
+      detail: "PasswordManagerEnabled is niet via beleid op 0 gezet (HKLM\\SOFTWARE\\Policies)."
+      impact: "Bied een zakelijke wachtwoordbeheerder aan voordat u die van de browser uitschakelt."
+
+- id: BRW-003
+  category: browsers
+  level: info
+  refs:
+    - name: "Microsoft Edge — ExtensionInstallBlocklist policy"
+      url: https://learn.microsoft.com/deployedge/microsoft-edge-policies#extensioninstallblocklist
+    - name: "MITRE ATT&CK T1176 — Browser Extensions"
+      url: https://attack.mitre.org/techniques/T1176/
+  text:
+    fr:
+      title: Extensions de navigateur installables librement
+      summary: >-
+        N'importe quelle extension peut être installée : certaines lisent tout ce qui est
+        affiché ou saisi, mots de passe compris.
+      detail: ExtensionInstallBlocklist ne contient pas « * » (liste blanche via ExtensionInstallAllowlist).
+      impact: Dresser d'abord la liste des extensions utilisées pour les autoriser explicitement.
+      gpo: Configuration ordinateur > Modèles d'administration > Microsoft Edge > Extensions > Contrôler les extensions qui ne peuvent pas être installées
+    en:
+      title: Browser extensions freely installable
+      summary: >-
+        Any extension can be installed: some read everything displayed or typed,
+        passwords included.
+      detail: ExtensionInstallBlocklist does not contain "*" (allow list through ExtensionInstallAllowlist).
+      impact: First list the extensions in use so they can be explicitly allowed.
+      gpo: Computer Configuration > Administrative Templates > Microsoft Edge > Extensions > Control which extensions cannot be installed
+    nl:
+      title: "Browserextensies vrij installeerbaar"
+      summary: "Elke extensie kan geïnstalleerd worden: sommige lezen alles wat getoond of getypt wordt, wachtwoorden inbegrepen."
+      detail: "ExtensionInstallBlocklist bevat geen « * » (toelatingslijst via ExtensionInstallAllowlist)."
+      impact: "Maak eerst een lijst van de gebruikte extensies om ze uitdrukkelijk toe te laten."

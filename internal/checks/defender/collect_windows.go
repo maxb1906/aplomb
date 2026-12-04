@@ -1,6 +1,7 @@
 package defender
 
 import (
+	"strconv"
 	"strings"
 	"time"
 
@@ -22,6 +23,14 @@ func Collect(h model.Host) *model.Defender {
 		for _, v := range valueNames(policyKey + `\Exclusions\` + sub) {
 			out.PolicyExclusions = append(out.PolicyExclusions, model.Exclusion{Kind: kind, Value: v, Policy: true})
 		}
+	}
+	for _, id := range valueNames(policyKey + `\Windows Defender Exploit Guard\ASR\Rules`) {
+		v := win.ReadValue(policyKey+`\Windows Defender Exploit Guard\ASR\Rules`, id)
+		a, err := strconv.Atoi(strings.TrimSpace(v.Str))
+		if err != nil {
+			a = int(v.Uint(0))
+		}
+		out.PolicyASR = append(out.PolicyASR, model.ASRRule{ID: strings.ToLower(id), Action: a})
 	}
 	err := win.WithCOM(func() error {
 		if err := win.WbemQuery(nsDefender, "SELECT * FROM MSFT_MpComputerStatus", func(o *win.Disp) error {

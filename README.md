@@ -17,7 +17,7 @@ Aplomb est un outil de **contrôle de conformité en lecture seule** : il **ne m
 
 Le rapport contient des informations sensibles (comptes, chemins, faiblesses) : traitez-le comme un document **confidentiel** et ne le laissez pas traîner sur une clé USB.
 
-## Ce qu'Aplomb vérifie (57 règles)
+## Ce qu'Aplomb vérifie (65 règles)
 
 | Catégorie | Exemples de contrôles |
 |---|---|
@@ -26,9 +26,12 @@ Le rapport contient des informations sensibles (comptes, chemins, faiblesses) : 
 | **Tâches planifiées** (5) | tâche privilégiée lançant un fichier modifiable, emplacements à risque, commandes suspectes (PowerShell encodé, mshta, certutil…), tâches masquées, orphelines |
 | **Comptes et mots de passe** (10) | longueur minimale, verrouillage, expiration, complexité, Invité, Administrateur intégré, membres du groupe Administrateurs, comptes sans mot de passe, LAPS |
 | **BitLocker** (6) | disque système et volumes de données non chiffrés, protection suspendue, TPM seul sur portable, mot de passe de récupération, sauvegarde imposée |
-| **Microsoft Defender** (7) | temps réel, protection contre les falsifications, signatures, exclusions trop larges, cloud, PUA, règles ASR |
+| **Microsoft Defender** (8) | temps réel, protection contre les falsifications, signatures, exclusions trop larges, cloud, PUA, règles ASR (présence, puis règles essentielles en mode Bloquer) |
 | **Partages SMB** (6) | partages ouverts à tous en écriture/lecture (droits de partage **et** NTFS), SMBv1 serveur et client, signature, accès invité |
 | **Pare-feu Windows** (5) | profils désactivés, action entrante « Autoriser », règles tout/tout, ports sensibles ouverts sur le profil Public, programmes modifiables |
+| **Macros Office** (2) | macros des fichiers venus d'Internet autorisées, macros exécutées sans avertissement (Word, Excel, PowerPoint) |
+| **Gestion et périphériques** (2) | poste ni joint à un domaine ni inscrit à Intune/MDM, stockage amovible sans restriction |
+| **Navigateurs** (3) | SmartScreen / navigation sécurisée non imposés, gestionnaire de mots de passe non encadré, extensions installables librement (Edge, Chrome) |
 
 `aplomb rules` liste toutes les règles. Elles sont définies dans [assets/rules.yaml](assets/rules.yaml) (règles maison ; références indicatives Microsoft, ANSSI et MITRE ATT&CK).
 

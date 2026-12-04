@@ -41,6 +41,8 @@ Step 'AlwaysInstallElevated' {
         Remove-ItemProperty -Path "$h\SOFTWARE\Policies\Microsoft\Windows\Installer" -Name AlwaysInstallElevated -ErrorAction SilentlyContinue
     }
 }
+Step 'Office' { Remove-ItemProperty -Path 'HKCU:\SOFTWARE\Policies\Microsoft\Office\16.0\word\Security' -Name VBAWarnings, blockcontentexecutionfrominternet -ErrorAction SilentlyContinue }
+Step 'Edge' { Remove-ItemProperty -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' -Name SmartScreenEnabled -ErrorAction SilentlyContinue }
 Step 'WDigest' { Set-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\WDigest' -Name UseLogonCredential -Value 0 -Type DWord }
 Step 'Defender' {
     if (Get-Command Remove-MpPreference -ErrorAction SilentlyContinue) {
