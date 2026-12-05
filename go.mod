@@ -4,7 +4,7 @@ go 1.27.4
 
 require (
 	github.com/go-ole/go-ole v1.3.0
-	github.com/maxb1906/socle/v2 v2.0.0
+	github.com/maxb1906/socle/v2 v2.1.0
 	github.com/tc-hib/winres v0.3.1
 	github.com/wailsapp/go-webview2 v1.0.22
 	github.com/wailsapp/wails/v2 v2.17.1
