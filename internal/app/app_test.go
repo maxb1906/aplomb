@@ -99,7 +99,7 @@ func TestInputErrors(t *testing.T) {
 	if !errors.As(err, &ie) || ie.Key != "audit.bad_format" {
 		t.Errorf("format : %v", err)
 	}
-	if _, err := SaveConfig(t.TempDir(), &config.Config{Lang: "de"}, bundle, "#"); !errors.As(err, &ie) {
+	if _, err := SaveConfig(t.TempDir(), &config.Config{Lang: "es"}, bundle, "#"); !errors.As(err, &ie) {
 		t.Errorf("langue : %v", err)
 	}
 	dir := t.TempDir()

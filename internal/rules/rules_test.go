@@ -111,5 +111,8 @@ func TestDutchTexts(t *testing.T) {
 		if r.Text("nl").GPO != en.GPO {
 			t.Errorf("%s : repli GPO", r.ID)
 		}
+		if r.Text("de").Title != en.Title { // allemand : textes des règles en anglais
+			t.Errorf("%s : repli allemand", r.ID)
+		}
 	}
 }

@@ -143,6 +143,7 @@
   "gui.item.refs": "References:",
   "gui.item.revoke": "Re-enable the rule",
   "gui.lang.auto": "System language",
+  "gui.lang.de": "German",
   "gui.lang.en": "English",
   "gui.lang.fr": "French",
   "gui.lang.nl": "Dutch",
